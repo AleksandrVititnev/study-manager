@@ -46,6 +46,7 @@ public class InstructorContentGuard {
                 && storedOwner("select a.lesson.module.course.instructor.id from Assignment a where a.id = :id", assignment.getId())
                 && sameParent("select a.lesson.id from Assignment a where a.id = :id", assignment.getId(), lessonId)
                 && preservesAwardedScores(assignment)
+                && preservesAnswerFormat(assignment)
                 && allowsAddition("select a.id from Assignment a where a.id = :id", assignment.getId(), courseId(assignment.getLesson()));
     }
 
@@ -72,6 +73,24 @@ public class InstructorContentGuard {
         return dataManager.loadValue("select l.module.course.id from Lesson l where l.id = :id", UUID.class)
                 .parameter("id", lesson.getId()).optional()
                 .orElseGet(() -> lesson.getModule() == null ? null : courseId(lesson.getModule()));
+    }
+
+    /** Prevent changing the interpretation of previously submitted answers. */
+    private boolean preservesAnswerFormat(Assignment assignment) {
+        if (assignment.getAnswerType() == null || assignment.getProgrammingLanguage() == null) return false;
+        if (noReferences("select count(s) from Submission s where s.assignment.id = :id", assignment.getId())) {
+            return true;
+        }
+        // Do not load the entity being saved from inside its row-level write predicate.
+        // A scalar query checks the stored format without merging an Assignment instance.
+        return dataManager.loadValue(
+                        "select count(a) from Assignment a where a.id = :id and a.answerType = :type "
+                                + "and (a.answerType = 'TEXT' or a.programmingLanguage = :language)",
+                        Long.class)
+                .parameter("id", assignment.getId())
+                .parameter("type", assignment.getAnswerType().getId())
+                .parameter("language", assignment.getProgrammingLanguage().getId())
+                .one() == 1;
     }
 
     /** Existing grades must remain valid when an instructor changes the assignment maximum. */

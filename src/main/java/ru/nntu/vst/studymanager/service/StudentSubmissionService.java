@@ -25,7 +25,7 @@ public class StudentSubmissionService {
     public record AssignmentItem(UUID id, String title, String description, LocalDateTime deadline,
                                  BigDecimal maxScore, String answer, SubmissionStatus status,
                                  BigDecimal score, String feedback, LocalDateTime submittedAt,
-                                 boolean editable) {}
+                                 boolean editable, AnswerType answerType, ProgrammingLanguage programmingLanguage) {}
 
     private final UnconstrainedDataManager dataManager;
     private final CurrentStudyUser currentUser;
@@ -88,7 +88,7 @@ public class StudentSubmissionService {
         return new AssignmentItem(a.getId(), a.getTitle(), a.getDescription(), a.getDeadline(),
                 a.getMaxScore(), s == null ? null : s.getAnswer(), s == null ? null : s.getStatus(),
                 s == null ? null : s.getScore(), s == null ? null : s.getFeedback(),
-                s == null ? null : s.getSubmittedAt(), editable);
+                s == null ? null : s.getSubmittedAt(), editable, a.getAnswerType(), a.getProgrammingLanguage());
     }
 
     @Transactional
@@ -119,7 +119,7 @@ public class StudentSubmissionService {
             submission.setStudent(student);
             submission.setAssignment(assignment);
         }
-        submission.setAnswer(answer.strip());
+        submission.setAnswer(assignment.getAnswerType() == AnswerType.CODE ? answer : answer.strip());
         submission.setSubmittedAt(now);
         submission.setStatus(SubmissionStatus.SUBMITTED);
         submission.setScore(null);

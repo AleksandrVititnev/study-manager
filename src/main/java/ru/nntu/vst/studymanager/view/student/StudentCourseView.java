@@ -1,7 +1,8 @@
 package ru.nntu.vst.studymanager.view.student;
 
 import com.vaadin.flow.component.ClickEvent;
-import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.HasValue;
+import ru.nntu.vst.studymanager.view.common.AnswerEditor;
 import ru.nntu.vst.studymanager.service.StudentSubmissionService;
 import java.time.format.DateTimeFormatter;
 import com.vaadin.flow.component.button.Button;
@@ -58,7 +59,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
     private Button finishCourseButton;
 
     private final Map<UUID, List<StudentSubmissionService.AssignmentItem>> assignmentsByLesson = new HashMap<>();
-    private TextArea currentAnswer;
+    private HasValue<?, String> currentAnswer;
     private String initialAnswer;
     private UUID selectedAssignmentId;
     private UUID enrollmentId;
@@ -195,14 +196,12 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             if (assignment.score() != null) card.add(new Span(messageBundle.formatMessage("assignmentScore",
                     assignment.score().stripTrailingZeros().toPlainString())));
             if (assignment.feedback() != null) card.add(new Span(messageBundle.formatMessage("assignmentFeedback", assignment.feedback())));
-            TextArea answer = new TextArea(messageBundle.getMessage("assignmentAnswer"));
-            answer.setId("assignmentAnswerField");
-            answer.setWidthFull();
-            answer.setValue(assignment.answer() == null ? "" : assignment.answer());
-            answer.setReadOnly(!assignment.editable());
+            var answer = AnswerEditor.create(messageBundle.getMessage("assignmentAnswer"),
+                    "assignmentAnswerField", assignment.answer(), assignment.answerType(),
+                    assignment.programmingLanguage(), !assignment.editable());
             currentAnswer = answer;
             initialAnswer = answer.getValue();
-            card.add(answer);
+            card.add(AnswerEditor.component(answer));
             if (assignment.editable()) {
                 Button send = new Button(messageBundle.getMessage("submitAnswer"), click -> {
                     try {

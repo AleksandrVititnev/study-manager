@@ -348,6 +348,30 @@ class StudyWorkflowTest {
                 accounts.assignProfile(student.getId(), StudyAccountService.Profile.STUDENT));
     }
 
+    @Test
+    void submittedCodeKeepsItsFormatAndWhitespace() {
+        assignment.setAnswerType(AnswerType.CODE);
+        assignment.setProgrammingLanguage(ProgrammingLanguage.PYTHON);
+        dataManager.save(assignment);
+        UUID id = enrollment().getId();
+        String source = "    print(42)\n";
+        assertEquals(StudentSubmissionService.Result.EMPTY_ANSWER, submit(id, " \n "));
+        assertEquals(StudentSubmissionService.Result.SUBMITTED, submit(id, source));
+        assertEquals(source, loadSubmission().getAnswer());
+        var item = asStudent(() -> submissions.load(id, lesson.getId())).getFirst();
+        assertEquals(AnswerType.CODE, item.answerType());
+        assertEquals(ProgrammingLanguage.PYTHON, item.programmingLanguage());
+        Assignment edited = dataManager.load(Assignment.class).id(assignment.getId())
+                .fetchPlan(b -> b.addFetchPlan("_base").add("lesson", "_instance_name")).one();
+        edited.setProgrammingLanguage(ProgrammingLanguage.JAVA);
+        assertFalse(authenticator.withUser(instructor.getUsername(), () -> contentGuard.canWrite(edited)));
+        edited.setProgrammingLanguage(ProgrammingLanguage.PYTHON);
+        edited.setAnswerType(AnswerType.TEXT);
+        assertFalse(authenticator.withUser(instructor.getUsername(), () -> contentGuard.canWrite(edited)));
+        edited.setAnswerType(AnswerType.CODE);
+        assertTrue(authenticator.withUser(instructor.getUsername(), () -> contentGuard.canWrite(edited)));
+    }
+
     private <T> T asStudent(java.util.function.Supplier<T> action) {
         return authenticator.withUser(student.getUsername(), action::get);
     }

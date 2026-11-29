@@ -5,6 +5,8 @@ import ru.nntu.vst.studymanager.entity.*;
 import ru.nntu.vst.studymanager.test_support.StudyUiTestAuthenticator;
 import ru.nntu.vst.studymanager.view.student.*;
 import com.vaadin.flow.component.Component;
+import io.jmix.flowui.kit.component.codeeditor.JmixCodeEditor;
+import io.jmix.flowui.kit.component.codeeditor.CodeEditorMode;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -277,6 +279,45 @@ class StudentLearningUiTest {
         assertNotNull(rating);
         assertEquals(1L, rating.count());
         assertEquals(0, new BigDecimal(expected).compareTo(rating.average()));
+    }
+
+    @Test
+    void codeAnswerPreservesIndentationAndBecomesReadOnly() {
+        createPublishedCourse();
+        Assignment coding = dataManager.load(Assignment.class).id(assignment.getId()).one();
+        coding.setAnswerType(AnswerType.CODE);
+        coding.setProgrammingLanguage(ProgrammingLanguage.PYTHON);
+        dataManager.save(coding);
+        Enrollment enrollment = dataManager.create(Enrollment.class);
+        enrollment.setStudent((User) authentication.getUser());
+        enrollment.setCourse(course);
+        enrollment.setStatus(EnrollmentStatus.ACTIVE);
+        enrollment.setEnrolledAt(LocalDateTime.now());
+        enrollment = dataManager.save(enrollment);
+
+        navigators.view(UiTestUtils.getCurrentView(), MyCoursesView.class).navigate();
+        MyCoursesView myCourses = UiTestUtils.getCurrentView();
+        selectEnrollment(myCourses, enrollment.getId());
+        Button open = UiTestUtils.getComponent(myCourses, "openCourseButton");
+        open.click();
+        StudentCourseView learning = UiTestUtils.getCurrentView();
+        find(learning, "assignment-" + assignment.getId(), Button.class).click();
+        JmixCodeEditor editor = find(learning, "assignmentAnswerField", JmixCodeEditor.class);
+        assertEquals(CodeEditorMode.PYTHON, editor.getMode());
+        assertFalse(editor.isReadOnly());
+        String source = "    print(42)\n";
+        editor.setValue(source);
+        Button refresh = UiTestUtils.getComponent(learning, "refreshCourseButton");
+        refresh.click();
+        editor = find(learning, "assignmentAnswerField", JmixCodeEditor.class);
+        assertEquals(source, editor.getValue());
+        find(learning, "submitAnswerButton", Button.class).click();
+        Submission saved = dataManager.load(Submission.class)
+                .query("select s from Submission s where s.assignment.id = :id")
+                .parameter("id", assignment.getId()).one();
+        assertEquals(source, saved.getAnswer());
+        assertEquals(SubmissionStatus.SUBMITTED, saved.getStatus());
+        assertTrue(find(learning, "assignmentAnswerField", JmixCodeEditor.class).isReadOnly());
     }
 
     private void createPublishedCourse() {

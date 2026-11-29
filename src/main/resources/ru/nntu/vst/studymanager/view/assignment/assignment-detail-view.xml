@@ -33,6 +33,8 @@
                     <action id="entityClearAction" type="entity_clear"/>
                 </actions>
             </entityPicker>
+            <select id="answerTypeField" property="answerType" required="true"/>
+            <select id="programmingLanguageField" property="programmingLanguage" required="true"/>
             <dateTimePicker id="deadlineField" property="deadline"/>
             <textField id="maxScoreField" property="maxScore"/>
         </formLayout>

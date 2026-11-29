@@ -7,6 +7,8 @@ import ru.nntu.vst.studymanager.view.instructor.InstructorSubmissionsView;
 import ru.nntu.vst.studymanager.service.StudyAccountService;
 import ru.nntu.vst.studymanager.service.StudentSubmissionService;
 import com.vaadin.flow.component.Component;
+import io.jmix.flowui.kit.component.codeeditor.JmixCodeEditor;
+import io.jmix.flowui.kit.component.codeeditor.CodeEditorMode;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -108,6 +110,30 @@ class InstructorGradingUiTest {
         assertTrue(find(readOnly, "reviewFeedbackField", TextArea.class).isReadOnly());
         assertFalse(footerComponents(readOnly).anyMatch(c -> c.getId().filter("gradeSubmissionButton"::equals).isPresent()));
         readOnly.close();
+    }
+
+    @Test
+    void instructorReviewsCodeInReadOnlyEditor() {
+        createFixture();
+        Assignment coding = dataManager.load(Assignment.class).id(assignment.getId()).one();
+        coding.setAnswerType(AnswerType.CODE);
+        coding.setProgrammingLanguage(ProgrammingLanguage.CPP);
+        dataManager.save(coding);
+        Submission code = reload();
+        String source = "int main() {\n    return 0;\n}\n";
+        code.setAnswer(source);
+        dataManager.save(code);
+        navigators.view(UiTestUtils.getCurrentView(), InstructorSubmissionsView.class).navigate();
+        InstructorSubmissionsView view = UiTestUtils.getCurrentView();
+        Dialog dialog = openReview(view);
+        JmixCodeEditor editor = find(dialog, "reviewAnswerField", JmixCodeEditor.class);
+        assertEquals(CodeEditorMode.C_CPP, editor.getMode());
+        assertEquals(source, editor.getValue());
+        assertTrue(editor.isReadOnly());
+        find(dialog, "reviewScoreField", BigDecimalField.class).setValue(BigDecimal.TEN);
+        footerButton(dialog, "gradeSubmissionButton").click();
+        assertEquals(SubmissionStatus.GRADED, reload().getStatus());
+        assertEquals(source, reload().getAnswer());
     }
 
     private Dialog openReview(InstructorSubmissionsView view) {

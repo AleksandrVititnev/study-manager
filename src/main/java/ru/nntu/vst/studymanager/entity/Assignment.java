@@ -33,6 +33,30 @@ public class Assignment {
     @Lob
     private String description;
 
+    @NotNull
+    @Column(name = "ANSWER_TYPE", nullable = false, length = 16)
+    private String answerType = AnswerType.TEXT.getId();
+
+    @NotNull
+    @Column(name = "PROGRAMMING_LANGUAGE", nullable = false, length = 32)
+    private String programmingLanguage = ProgrammingLanguage.JAVA.getId();
+
+    public AnswerType getAnswerType() {
+        return AnswerType.fromId(answerType);
+    }
+
+    public void setAnswerType(AnswerType answerType) {
+        this.answerType = answerType == null ? null : answerType.getId();
+    }
+
+    public ProgrammingLanguage getProgrammingLanguage() {
+        return ProgrammingLanguage.fromId(programmingLanguage);
+    }
+
+    public void setProgrammingLanguage(ProgrammingLanguage programmingLanguage) {
+        this.programmingLanguage = programmingLanguage == null ? null : programmingLanguage.getId();
+    }
+
     @Column(name = "DEADLINE")
     private LocalDateTime deadline;
 
