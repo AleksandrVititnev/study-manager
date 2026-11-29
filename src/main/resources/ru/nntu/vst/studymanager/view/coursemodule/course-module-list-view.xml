@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:c="http://jmix.io/schema/flowui/jpql-condition"
+      title="msg://courseModuleListView.title"
+      focusComponent="courseModulesDataGrid">
+    <data>
+        <collection id="courseModulesDc"
+                    class="ru.nntu.vst.studymanager.entity.CourseModule">
+            <fetchPlan extends="_base">
+                <property name="course" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="courseModulesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from CourseModule e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <layout>
+        <genericFilter id="genericFilter"
+                       dataLoader="courseModulesDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="courseModulesDataGrid.createAction"/>
+                <button id="editButton" action="courseModulesDataGrid.editAction"/>
+                <button id="removeButton" action="courseModulesDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="courseModulesDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="courseModulesDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  dataContainer="courseModulesDc"
+                  columnReorderingAllowed="true">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="title"/>
+                <column property="description"/>
+                <column property="orderNumber"/>
+                <column property="course"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

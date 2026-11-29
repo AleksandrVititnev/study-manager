@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<menu-config xmlns="http://jmix.io/schema/flowui/menu">
+
+    <menu id="application" title="msg://ru.nntu.vst.studymanager/menu.application.title" opened="true">
+        <item view="User.list" title="msg://ru.nntu.vst.studymanager.view.user/UserListView.title"/>
+        <item view="Course.list" title="msg://ru.nntu.vst.studymanager.view.course/courseListView.title"/>
+        <item view="CourseCategory.list"
+              title="msg://ru.nntu.vst.studymanager.view.coursecategory/courseCategoryListView.title"/>
+        <item view="CourseModule.list"
+              title="msg://ru.nntu.vst.studymanager.view.coursemodule/courseModuleListView.title"/>
+        <item view="Lesson.list" title="msg://ru.nntu.vst.studymanager.view.lesson/lessonListView.title"/>
+    </menu>
+
+</menu-config>

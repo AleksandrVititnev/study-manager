@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS"
+        logicalFilePath="ru/nntu/vst/studymanager/liquibase/changelog/2026/10/14-002521-059c5865.xml">
+    <changeSet id="1" author="StudyManager">
+        <createTable tableName="ASSIGNMENT">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_ASSIGNMENT"/>
+            </column>
+            <column name="TITLE" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="CLOB"/>
+            <column name="DEADLINE" type="DATETIME"/>
+            <column name="MAX_SCORE" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LESSON_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="2" author="StudyManager">
+        <createTable tableName="COURSE">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_COURSE"/>
+            </column>
+            <column name="VERSION" type="INT"/>
+            <column name="TITLE" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="CLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DIFFICULTY_LEVEL" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="STATUS" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CREATED_AT" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="INSTRUCTOR_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CATEGORY_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="3" author="StudyManager">
+        <createTable tableName="COURSE_CATEGORY">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_COURSE_CATEGORY"/>
+            </column>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="CLOB">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="4" author="StudyManager">
+        <createTable tableName="COURSE_MODEL">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_COURSE_MODEL"/>
+            </column>
+            <column name="VERSION" type="INT"/>
+            <column name="TITLE" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="CLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ORDER_NUMBER" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COURSE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="5" author="StudyManager">
+        <createTable tableName="COURSE_REVIEW">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_COURSE_REVIEW"/>
+            </column>
+            <column name="STUDENT_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COURSE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="RATING" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REVIEW_TEXT" type="CLOB"/>
+            <column name="CREATED_AT" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="6" author="StudyManager">
+        <createTable tableName="ENROLLMENT">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_ENROLLMENT"/>
+            </column>
+            <column name="STUDENT_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COURSE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ENROLLED_AT" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="STATUS" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COMPLETED_AT" type="DATETIME"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="7" author="StudyManager">
+        <createTable tableName="LESSON">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_LESSON"/>
+            </column>
+            <column name="TITLE" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="CLOB"/>
+            <column name="VIDEO_URL" type="VARCHAR(2048)"/>
+            <column name="MATERIAL" type="CLOB"/>
+            <column name="ORDER_NUMBER" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MODULE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="8" author="StudyManager">
+        <createTable tableName="PROGRESS">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PROGRESS"/>
+            </column>
+            <column name="STUDENT_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LESSON_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COMPLETED" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COMPLETED_AT" type="DATETIME"/>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="9" author="StudyManager">
+        <createTable tableName="SUBMISSION">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_SUBMISSION"/>
+            </column>
+            <column name="STUDENT_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ASSIGMENT_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ANSWER" type="CLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SCORE" type="DECIMAL(10, 2)"/>
+            <column name="STATUS" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SUBMITTED_AT" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="GRADED_AT" type="DATETIME"/>
+            <column name="GRADED_BY_ID" type="UUID"/>
+            <column name="FEEDBACK" type="CLOB"/>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="10" author="StudyManager">
+        <addColumn tableName="USER_">
+            <column name="MIDDLE_NAME" type="VARCHAR(255)"/>
+        </addColumn>
+
+        <addNotNullConstraint columnName="MIDDLE_NAME" defaultNullValue="''" tableName="USER_"/>
+    </changeSet>
+    <changeSet id="11" author="StudyManager">
+        <addColumn tableName="USER_">
+            <column name="QUALIFICATION" type="VARCHAR(500)"/>
+            <column name="REGISTERED_AT" type="DATETIME"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="12" author="StudyManager">
+        <createIndex indexName="IDX_ASSIGNMENT_LESSON" tableName="ASSIGNMENT">
+            <column name="LESSON_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="LESSON_ID" baseTableName="ASSIGNMENT"
+                                 constraintName="FK_ASSIGNMENT_ON_LESSON" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="LESSON"/>
+    </changeSet>
+    <changeSet id="13" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_CATEGORY" tableName="COURSE">
+            <column name="CATEGORY_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="CATEGORY_ID" baseTableName="COURSE"
+                                 constraintName="FK_COURSE_ON_CATEGORY" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="COURSE_CATEGORY"/>
+    </changeSet>
+    <changeSet id="14" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_CATEGORY__ON_NAME" tableName="COURSE_CATEGORY" unique="true">
+            <column name="NAME"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="15" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_INSTRUCTOR" tableName="COURSE">
+            <column name="INSTRUCTOR_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="INSTRUCTOR_ID" baseTableName="COURSE"
+                                 constraintName="FK_COURSE_ON_INSTRUCTOR" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="USER_"/>
+    </changeSet>
+    <changeSet id="16" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_MODEL_COURSE" tableName="COURSE_MODEL" unique="true">
+            <column name="COURSE_ID"/>
+            <column name="ORDER_NUMBER"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="17" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_REVIEW_COURSE" tableName="COURSE_REVIEW">
+            <column name="COURSE_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="COURSE_ID" baseTableName="COURSE_REVIEW"
+                                 constraintName="FK_COURSE_REVIEW_ON_COURSE" onDelete="CASCADE"
+                                 referencedColumnNames="ID" referencedTableName="COURSE"/>
+    </changeSet>
+    <changeSet id="18" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_REVIEW_UNQ" tableName="COURSE_REVIEW" unique="true">
+            <column name="STUDENT_ID"/>
+            <column name="COURSE_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="19" author="StudyManager">
+        <createIndex indexName="IDX_COURSE_STATUS" tableName="COURSE">
+            <column name="STATUS"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="20" author="StudyManager">
+        <createIndex indexName="IDX_ENROLLMENT_COURSE_ID" tableName="ENROLLMENT">
+            <column name="COURSE_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="COURSE_ID" baseTableName="ENROLLMENT"
+                                 constraintName="FK_ENROLLMENT_ON_COURSE" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="COURSE"/>
+    </changeSet>
+    <changeSet id="21" author="StudyManager">
+        <createIndex indexName="IDX_ENROLLMENT_STATUS" tableName="ENROLLMENT">
+            <column name="STATUS"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="22" author="StudyManager">
+        <createIndex indexName="IDX_ENROLLMENT_STUDENT_ID" tableName="ENROLLMENT">
+            <column name="STUDENT_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="STUDENT_ID" baseTableName="ENROLLMENT"
+                                 constraintName="FK_ENROLLMENT_ON_STUDENT" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="USER_"/>
+    </changeSet>
+    <changeSet id="23" author="StudyManager">
+        <createIndex indexName="IDX_ENROLLMENT_UNQ" tableName="ENROLLMENT" unique="true">
+            <column name="STUDENT_ID"/>
+            <column name="COURSE_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="24" author="StudyManager">
+        <createIndex indexName="IDX_LESSON_MODULE" tableName="LESSON" unique="true">
+            <column name="MODULE_ID"/>
+            <column name="ORDER_NUMBER"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="25" author="StudyManager">
+        <createIndex indexName="IDX_PROGRESS_LESSON" tableName="PROGRESS">
+            <column name="LESSON_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="LESSON_ID" baseTableName="PROGRESS"
+                                 constraintName="FK_PROGRESS_ON_LESSON" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="LESSON"/>
+    </changeSet>
+    <changeSet id="26" author="StudyManager">
+        <createIndex indexName="IDX_PROGRESS_STUDENT" tableName="PROGRESS">
+            <column name="STUDENT_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="STUDENT_ID" baseTableName="PROGRESS"
+                                 constraintName="FK_PROGRESS_ON_STUDENT" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="USER_"/>
+    </changeSet>
+    <changeSet id="27" author="StudyManager">
+        <createIndex indexName="IDX_PROGRESS_UNQ" tableName="PROGRESS" unique="true">
+            <column name="STUDENT_ID"/>
+            <column name="LESSON_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="28" author="StudyManager">
+        <createIndex indexName="IDX_SUBMISSION_ASSIGMENT" tableName="SUBMISSION">
+            <column name="ASSIGMENT_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="ASSIGMENT_ID" baseTableName="SUBMISSION"
+                                 constraintName="FK_SUBMISSION_ON_ASSIGMENT" onDelete="CASCADE"
+                                 referencedColumnNames="ID" referencedTableName="ASSIGNMENT"/>
+    </changeSet>
+    <changeSet id="29" author="StudyManager">
+        <createIndex indexName="IDX_SUBMISSION_GRADED_BY" tableName="SUBMISSION">
+            <column name="GRADED_BY_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="GRADED_BY_ID" baseTableName="SUBMISSION"
+                                 constraintName="FK_SUBMISSION_ON_GRADED_BY" onDelete="SET NULL"
+                                 referencedColumnNames="ID" referencedTableName="USER_"/>
+    </changeSet>
+    <changeSet id="30" author="StudyManager">
+        <createIndex indexName="IDX_SUBMISSION_STUDENT" tableName="SUBMISSION">
+            <column name="STUDENT_ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="STUDENT_ID" baseTableName="SUBMISSION"
+                                 constraintName="FK_SUBMISSION_ON_STUDENT" onDelete="CASCADE" referencedColumnNames="ID"
+                                 referencedTableName="USER_"/>
+    </changeSet>
+    <changeSet id="31" author="StudyManager">
+        <createIndex indexName="IDX_SUBMISSION_UNQ" tableName="SUBMISSION" unique="true">
+            <column name="STUDENT_ID"/>
+            <column name="ASSIGMENT_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="32" author="StudyManager">
+        <createIndex indexName="IDX_USER__ON_EMAIL" tableName="USER_" unique="true">
+            <column name="EMAIL"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="33" author="StudyManager">
+        <addForeignKeyConstraint baseColumnNames="COURSE_ID" baseTableName="COURSE_MODEL"
+                                 constraintName="FK_COURSE_MODEL_ON_COURSE" onDelete="CASCADE"
+                                 referencedColumnNames="ID" referencedTableName="COURSE"/>
+    </changeSet>
+    <changeSet id="34" author="StudyManager">
+        <addForeignKeyConstraint baseColumnNames="STUDENT_ID" baseTableName="COURSE_REVIEW"
+                                 constraintName="FK_COURSE_REVIEW_ON_STUDENT" onDelete="CASCADE"
+                                 referencedColumnNames="ID" referencedTableName="USER_"/>
+    </changeSet>
+    <changeSet id="35" author="StudyManager">
+        <addForeignKeyConstraint baseColumnNames="MODULE_ID" baseTableName="LESSON" constraintName="FK_LESSON_ON_MODULE"
+                                 onDelete="CASCADE" referencedColumnNames="ID" referencedTableName="COURSE_MODEL"/>
+    </changeSet>
+</databaseChangeLog>
