@@ -43,9 +43,10 @@ class CurriculumUiTest {
 
     @Test
     void instructorGeneratesReordersAndSavesCurriculum() {
-        category = dataManager.create(CourseCategory.class);
-        category.setName(title);
-        category = dataManager.save(category);
+        CourseCategory fixture = dataManager.create(CourseCategory.class);
+        fixture.setName(title);
+        fixture.setDescription("Test curriculum category");
+        category = dataManager.save(fixture);
         navigators.view(UiTestUtils.getCurrentView(), InstructorCoursesView.class).navigate();
         InstructorCoursesView list = UiTestUtils.getCurrentView();
         Button create = UiTestUtils.getComponent(list, "createCourseButton");
@@ -109,6 +110,9 @@ class CurriculumUiTest {
     void cleanup() {
         dataManager.load(Course.class).query("select c from Course c where c.title = :title")
                 .parameter("title", title).list().forEach(c -> dataManager.remove(c));
-        if (category != null) dataManager.remove(category);
+        if (category != null) {
+            dataManager.load(CourseCategory.class).id(category.getId()).optional()
+                    .ifPresent(savedCategory -> dataManager.remove(savedCategory));
+        }
     }
 }
