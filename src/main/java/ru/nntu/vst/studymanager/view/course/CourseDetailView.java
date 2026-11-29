@@ -5,6 +5,12 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import io.jmix.flowui.model.DataContext;
+import io.jmix.core.security.CurrentAuthentication;
+import io.jmix.flowui.component.combobox.EntityComboBox;
+import com.vaadin.flow.component.datetimepicker.DateTimePicker;
+import ru.nntu.vst.studymanager.entity.User;
+import ru.nntu.vst.studymanager.security.InstructorRole;
+import ru.nntu.vst.studymanager.security.FullAccessRole;
 import io.jmix.flowui.view.MessageBundle;
 import io.jmix.flowui.view.ViewControllerUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +46,32 @@ public class CourseDetailView extends StandardDetailView<Course> {
     public void onInitEntity(final InitEntityEvent<Course> event) {
         event.getEntity().setCreatedAt(LocalDateTime.now());
         event.getEntity().setStatus(CourseStatus.DRAFT);
+        if (isInstructorOnly()) {
+            event.getEntity().setInstructor((User) authentication.getUser());
+        }
+    }
+
+    @Autowired
+    private CurrentAuthentication authentication;
+
+    @ViewComponent
+    private EntityComboBox<User> instructorField;
+
+    @ViewComponent
+    private DateTimePicker createdAtField;
+
+    private boolean isInstructorOnly() {
+        var authorities = authentication.getAuthentication().getAuthorities();
+        return authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE))
+                && authorities.stream().noneMatch(a -> a.getAuthority().equals("ROLE_" + FullAccessRole.CODE));
+    }
+
+    @Subscribe
+    public void onReady(final ReadyEvent event) {
+        if (isInstructorOnly()) {
+            instructorField.setReadOnly(true);
+            createdAtField.setReadOnly(true);
+        }
     }
 
     @Autowired

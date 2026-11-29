@@ -1,6 +1,11 @@
 package ru.nntu.vst.studymanager.security;
 
 import io.jmix.security.role.annotation.JpqlRowLevelPolicy;
+import io.jmix.security.role.annotation.PredicateRowLevelPolicy;
+import io.jmix.security.model.RowLevelPolicyAction;
+import io.jmix.security.model.RowLevelBiPredicate;
+import org.springframework.context.ApplicationContext;
+import ru.nntu.vst.studymanager.service.InstructorContentGuard;
 import io.jmix.security.role.annotation.RowLevelRole;
 import ru.nntu.vst.studymanager.entity.*;
 
@@ -22,4 +27,24 @@ public interface InstructorRowLevelRole {
 
     @JpqlRowLevelPolicy(entityClass = Submission.class, where = "{E}.assigment.lesson.module.course.instructor.id = :current_user_id")
     void submission();
+    @PredicateRowLevelPolicy(entityClass = Course.class, actions = {RowLevelPolicyAction.CREATE, RowLevelPolicyAction.UPDATE})
+    default RowLevelBiPredicate<Course, ApplicationContext> writeCourse() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canWrite(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = CourseModule.class, actions = {RowLevelPolicyAction.CREATE, RowLevelPolicyAction.UPDATE})
+    default RowLevelBiPredicate<CourseModule, ApplicationContext> writeModule() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canWrite(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = Lesson.class, actions = {RowLevelPolicyAction.CREATE, RowLevelPolicyAction.UPDATE})
+    default RowLevelBiPredicate<Lesson, ApplicationContext> writeLesson() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canWrite(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = Assignment.class, actions = {RowLevelPolicyAction.CREATE, RowLevelPolicyAction.UPDATE})
+    default RowLevelBiPredicate<Assignment, ApplicationContext> writeAssignment() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canWrite(entity);
+    }
+
 }

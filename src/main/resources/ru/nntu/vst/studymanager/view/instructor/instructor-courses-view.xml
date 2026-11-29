@@ -12,10 +12,24 @@
     </data>
     <layout>
         <hbox>
+            <button action="coursesDataGrid.createAction"/>
+            <button action="coursesDataGrid.editAction"/>
             <button id="openSubmissionsButton" text="msg://openSubmissions"/>
             <simplePagination id="pagination" dataLoader="coursesDl"/>
         </hbox>
         <dataGrid id="coursesDataGrid" dataContainer="coursesDc" width="100%" minHeight="20em">
+            <actions>
+                <action id="createAction" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="editAction" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+            </actions>
             <columns resizable="true">
                 <column property="title"/>
                 <column property="category"/>
