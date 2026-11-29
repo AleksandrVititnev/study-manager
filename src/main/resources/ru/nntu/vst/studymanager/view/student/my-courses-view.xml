@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://jmix.io/schema/flowui/view" title="msg://myCoursesTitle">
+    <data>
+        <collection id="enrollmentsDc" class="ru.nntu.vst.studymanager.entity.Enrollment">
+            <fetchPlan extends="_base">
+                <property name="course" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="enrollmentsDl" readOnly="true">
+                <query><![CDATA[select e from Enrollment e where e.student.id = :studentId order by e.enrolledAt desc]]></query>
+            </loader>
+        </collection>
+    </data>
+    <layout>
+        <simplePagination id="pagination" dataLoader="enrollmentsDl"/>
+        <dataGrid id="enrollmentsDataGrid" dataContainer="enrollmentsDc" width="100%" minHeight="20em">
+            <columns resizable="true">
+                <column property="course"/>
+                <column property="status"/>
+                <column property="enrolledAt"/>
+                <column property="completedAt"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

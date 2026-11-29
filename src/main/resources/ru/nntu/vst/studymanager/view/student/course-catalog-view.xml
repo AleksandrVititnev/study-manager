@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://jmix.io/schema/flowui/view" title="msg://courseCatalogTitle">
+    <data>
+        <collection id="coursesDc" class="ru.nntu.vst.studymanager.entity.Course">
+            <fetchPlan extends="_base">
+                <property name="category" fetchPlan="_instance_name"/>
+                <property name="instructor" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="coursesDl" readOnly="true">
+                <query><![CDATA[select e from Course e where e.status = 'PUBLISHED' order by e.title]]></query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <genericFilter id="genericFilter" dataLoader="coursesDl">
+            <properties include="title|difficultyLevel|category"/>
+        </genericFilter>
+        <hbox>
+            <button id="enrollButton" text="msg://enrollButton"/>
+            <simplePagination id="pagination" dataLoader="coursesDl"/>
+        </hbox>
+        <dataGrid id="coursesDataGrid" dataContainer="coursesDc" width="100%" minHeight="20em">
+            <columns resizable="true">
+                <column property="title"/>
+                <column property="description"/>
+                <column property="difficultyLevel"/>
+                <column property="category"/>
+                <column property="instructor"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>
