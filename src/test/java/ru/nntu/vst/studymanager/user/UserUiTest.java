@@ -5,6 +5,8 @@ import ru.nntu.vst.studymanager.entity.User;
 import ru.nntu.vst.studymanager.view.user.UserDetailView;
 import ru.nntu.vst.studymanager.view.user.UserListView;
 import io.jmix.core.DataManager;
+import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.test_support.AdminUiTestAuthenticator;
 import io.jmix.flowui.ViewNavigators;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.component.textfield.JmixPasswordField;
@@ -26,7 +28,7 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Sample UI integration test for the User entity.
  */
-@UiTest
+@UiTest(authenticator = AdminUiTestAuthenticator.class)
 @SpringBootTest(classes = {StudyManagerApplication.class, FlowuiTestAssistConfiguration.class})
 @ActiveProfiles("test")
 public class UserUiTest {
@@ -37,10 +39,12 @@ public class UserUiTest {
     @Autowired
     ViewNavigators viewNavigators;
     @Autowired PasswordEncoder passwordEncoder;
+    @Autowired CurrentAuthentication currentAuthentication;
     private final String username = "test-user-" + UUID.randomUUID();
 
     @Test
     void test_createUser() {
+        Assertions.assertEquals("admin", currentAuthentication.getUser().getUsername());
         // Navigate to user list view
         viewNavigators.view(UiTestUtils.getCurrentView(), UserListView.class).navigate();
 
