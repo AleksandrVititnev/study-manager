@@ -24,6 +24,10 @@ import ru.nntu.vst.studymanager.view.main.MainView;
 
 import java.net.URI;
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 
 @Route(value = "student-course/:enrollmentId", layout = MainView.class)
 @ViewController(id = "Student.course")
@@ -50,6 +54,11 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
     @ViewComponent
     private Button completeButton;
 
+    @ViewComponent
+    private Button finishCourseButton;
+
+    private final Map<UUID, List<StudentSubmissionService.AssignmentItem>> assignmentsByLesson = new HashMap<>();
+    private UUID selectedAssignmentId;
     private UUID enrollmentId;
     private UUID selectedLessonId;
     private ProgressService.CourseProgress course;
@@ -77,7 +86,9 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
         progressText.setText(messageBundle.formatMessage("progressSummary",
                 course.completed(), course.total(), course.percent()));
         progressBar.setValue(course.percent() / 100.0);
+        finishCourseButton.setVisible(!course.archived());
         curriculumBox.removeAll();
+        assignmentsByLesson.clear();
         for (ProgressService.ModuleItem module : course.modules()) {
             curriculumBox.add(new H3(module.number() + ". " + module.title()));
             for (ProgressService.LessonItem lesson : module.lessons()) {
@@ -86,6 +97,22 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                         click -> showLesson(lesson));
                 button.setWidthFull();
                 curriculumBox.add(button);
+                var assignments = submissionService.load(enrollmentId, lesson.id());
+                assignmentsByLesson.put(lesson.id(), assignments);
+                for (int i = 0; i < assignments.size(); i++) {
+                    var assignment = assignments.get(i);
+                    String marker = assignment.status() == null ? "○" : switch (assignment.status()) {
+                        case GRADED -> "✓";
+                        case SUBMITTED -> "◷";
+                        case RETURNED -> "↻";
+                    };
+                    Button assignmentButton = new Button(marker + " " + module.number() + "." + lesson.number()
+                            + "." + (i + 1) + " " + assignment.title(),
+                            click -> showAssignment(lesson.id(), assignment.id()));
+                    assignmentButton.getStyle().set("margin-inline-start", "1.5em");
+                    assignmentButton.setWidth("calc(100% - 1.5em)");
+                    curriculumBox.add(assignmentButton);
+                }
             }
         }
         ProgressService.LessonItem selected = course.modules().stream()
@@ -98,7 +125,12 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                             .findFirst().orElse(null));
         }
         if (selected != null) {
-            showLesson(selected);
+            if (selectedAssignmentId != null && assignmentsByLesson.getOrDefault(selected.id(), List.of())
+                    .stream().anyMatch(a -> a.id().equals(selectedAssignmentId))) {
+                showAssignment(selected.id(), selectedAssignmentId);
+            } else {
+                showLesson(selected);
+            }
         } else {
             lessonBox.removeAll();
             lessonBox.add(new Span(messageBundle.getMessage("noLessons")));
@@ -108,6 +140,8 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
 
     private void showLesson(ProgressService.LessonItem lesson) {
         selectedLessonId = lesson.id();
+        selectedAssignmentId = null;
+        completeButton.setVisible(!course.archived());
         lessonBox.removeAll();
         lessonBox.add(new H3(lesson.title()));
         if (lesson.description() != null && !lesson.description().isBlank()) {
@@ -124,16 +158,19 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             video.getElement().setAttribute("rel", "noopener noreferrer");
             lessonBox.add(video);
         }
-        renderAssignments(lesson.id());
-        completeButton.setEnabled(!course.archived());
-        completeButton.setText(messageBundle.getMessage(lesson.completed() ? "checkCourseCompletion" : "completeLesson"));
+        completeButton.setEnabled(!course.archived() && !lesson.completed());
+        completeButton.setText(messageBundle.getMessage(lesson.completed() ? "lessonCompleted" : "completeLesson"));
     }
 
-    private void renderAssignments(UUID lessonId) {
-        var assignments = submissionService.load(enrollmentId, lessonId);
-        if (assignments.isEmpty()) return;
-        lessonBox.add(new H3(messageBundle.getMessage("lessonAssignments")));
-        for (var assignment : assignments) {
+    private void showAssignment(UUID lessonId, UUID assignmentId) {
+        var assignment = submissionService.load(enrollmentId, lessonId).stream()
+                .filter(a -> a.id().equals(assignmentId)).findFirst().orElse(null);
+        if (assignment == null) return;
+        selectedLessonId = lessonId;
+        selectedAssignmentId = assignmentId;
+        lessonBox.removeAll();
+        completeButton.setVisible(false);
+        {
             VerticalLayout card = new VerticalLayout();
             card.setWidthFull();
             card.getStyle().set("border", "1px solid var(--lumo-contrast-20pct)").set("border-radius", "8px");
@@ -186,16 +223,41 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
 
     @Subscribe("completeButton")
     public void onComplete(final ClickEvent<Button> event) {
-        if (selectedLessonId == null || course == null || course.archived()) return;
+        if (selectedLessonId == null || selectedAssignmentId != null || course == null || course.archived()) return;
         try {
             course = progressService.completeLesson(enrollmentId, selectedLessonId);
             renderCourse();
-            notifications.create(messageBundle.getMessage(course.archived() ? "courseCompleted" : "lessonCompleted")).show();
-        } catch (ProgressService.PendingAssignmentsException ex) {
-            notifications.create(messageBundle.getMessage("pendingAssignments")).show();
+            notifications.create(messageBundle.getMessage("lessonCompleted")).show();
         } catch (AccessDeniedException ex) {
             notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
             getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));
         }
+    }
+
+    @Subscribe("finishCourseButton")
+    public void onFinishCourse(final ClickEvent<Button> event) {
+        if (course == null || course.archived()) return;
+        ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setHeader(messageBundle.getMessage("finishCourse"));
+        dialog.setText(messageBundle.getMessage("finishCourseConfirm"));
+        dialog.setCancelable(true);
+        dialog.setCancelText(messageBundle.getMessage("keepLearning"));
+        dialog.setConfirmText(messageBundle.getMessage("finishCourse"));
+        dialog.addConfirmListener(confirm -> {
+            try {
+                course = progressService.completeCourse(enrollmentId);
+                renderCourse();
+                notifications.create(messageBundle.getMessage("courseCompleted")).show();
+                getUI().ifPresent(ui -> ui.navigate(CourseArchiveView.class));
+            } catch (ProgressService.PendingLessonsException ex) {
+                notifications.create(messageBundle.getMessage("pendingLessons")).show();
+            } catch (ProgressService.UngradedAssignmentsException ex) {
+                notifications.create(messageBundle.getMessage("ungradedAssignments")).show();
+            } catch (AccessDeniedException ex) {
+                notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
+                getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));
+            }
+        });
+        dialog.open();
     }
 }

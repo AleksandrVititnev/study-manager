@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <view xmlns="http://jmix.io/schema/flowui/view" title="msg://studentCourseTitle">
     <layout>
-        <h2 id="courseTitle"/>
+        <hbox width="100%" alignItems="CENTER">
+            <h2 id="courseTitle"/>
+            <button id="finishCourseButton" text="msg://finishCourse"/>
+        </hbox>
         <span id="progressText"/>
         <progressBar id="progressBar" width="100%"/>
         <hbox width="100%" alignItems="START">
