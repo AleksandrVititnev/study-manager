@@ -71,13 +71,20 @@ class CurriculumUiTest {
         IntegerField lessons = find(dialog, "lessonCountField", IntegerField.class);
         modules.setValue(2);
         lessons.setValue(3);
-        find(dialog, "confirmGenerationButton", Button.class).click();
+        // Vaadin places footer actions in a separate slot, not in the content tree.
+        Button confirm = dialog.getFooter().getElement().getChildren()
+                .flatMap(element -> element.getComponent().stream())
+                .filter(Button.class::isInstance).map(Button.class::cast)
+                .filter(button -> button.getId().filter("confirmGenerationButton"::equals).isPresent())
+                .findFirst().orElseThrow(() -> new AssertionError("Missing curriculum generation footer button"));
+        confirm.click();
 
         DataGrid<CourseModule> grid = UiTestUtils.getComponent(detail, "modulesDataGrid");
         List<CourseModule> generated = grid.getItems().getItems().stream().toList();
         assertEquals(2, generated.size());
         assertTrue(generated.stream().allMatch(m -> m.getLessons().size() == 3));
-        CourseModule second = generated.get(1);
+        CourseModule second = generated.stream().filter(m -> m.getOrderNumber() == 2)
+                .findFirst().orElseThrow();
         grid.select(second);
         Button moveUp = UiTestUtils.getComponent(detail, "moveCourseModuleUp");
         moveUp.click();
@@ -103,7 +110,8 @@ class CurriculumUiTest {
 
     private static <T extends Component> T find(Component root, String id, Class<T> type) {
         return descendants(root).filter(c -> c.getId().filter(id::equals).isPresent())
-                .filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
+                .filter(type::isInstance).map(type::cast).findFirst()
+                .orElseThrow(() -> new AssertionError("Missing component: " + id + " (" + type.getSimpleName() + ")"));
     }
 
     @AfterEach
