@@ -98,6 +98,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                 Button button = new Button((lesson.completed() ? "✓ " : "○ ")
                         + module.number() + "." + lesson.number() + " " + lesson.title(),
                         click -> showLesson(lesson));
+                button.setId("lesson-" + lesson.id());
                 button.setWidthFull();
                 curriculumBox.add(button);
                 var assignments = assignmentsByLesson.getOrDefault(lesson.id(), List.of());
@@ -111,6 +112,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                     Button assignmentButton = new Button(marker + " " + module.number() + "." + lesson.number()
                             + "." + (i + 1) + " " + assignment.title(),
                             click -> showAssignment(lesson.id(), assignment.id()));
+                    assignmentButton.setId("assignment-" + assignment.id());
                     assignmentButton.getStyle().set("margin-inline-start", "1.5em");
                     assignmentButton.setWidth("calc(100% - 1.5em)");
                     curriculumBox.add(assignmentButton);
@@ -194,6 +196,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                     assignment.score().stripTrailingZeros().toPlainString())));
             if (assignment.feedback() != null) card.add(new Span(messageBundle.formatMessage("assignmentFeedback", assignment.feedback())));
             TextArea answer = new TextArea(messageBundle.getMessage("assignmentAnswer"));
+            answer.setId("assignmentAnswerField");
             answer.setWidthFull();
             answer.setValue(assignment.answer() == null ? "" : assignment.answer());
             answer.setReadOnly(!assignment.editable());
@@ -214,6 +217,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                         getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));
                     }
                 });
+                send.setId("submitAnswerButton");
                 card.add(send);
             }
             lessonBox.add(card);
