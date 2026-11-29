@@ -28,7 +28,7 @@
             <textArea id="descriptionField" height="9.5em" property="description"/>
             <textField id="videoUrlField" property="videoUrl"/>
             <textArea id="materialField" height="9.5em" property="material"/>
-            <textField id="orderNumberField" property="orderNumber"/>
+            <textField id="orderNumberField" property="orderNumber" readOnly="true"/>
             <entityPicker id="moduleField" property="module">
                 <actions>
                     <action id="entityLookupAction" type="entity_lookup"/>

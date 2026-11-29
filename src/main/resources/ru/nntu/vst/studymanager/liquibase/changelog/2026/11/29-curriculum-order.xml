@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="curriculum-order-indexes" author="study-manager">
+        <dropIndex tableName="COURSE_MODEL" indexName="IDX_COURSE_MODEL_COURSE"/>
+        <createIndex tableName="COURSE_MODEL" indexName="IDX_COURSE_MODEL_COURSE">
+            <column name="COURSE_ID"/>
+            <column name="ORDER_NUMBER"/>
+        </createIndex>
+        <dropIndex tableName="LESSON" indexName="IDX_LESSON_MODULE"/>
+        <createIndex tableName="LESSON" indexName="IDX_LESSON_MODULE">
+            <column name="MODULE_ID"/>
+            <column name="ORDER_NUMBER"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
