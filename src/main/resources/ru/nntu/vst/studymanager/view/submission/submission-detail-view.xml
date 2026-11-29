@@ -7,7 +7,7 @@
                   class="ru.nntu.vst.studymanager.entity.Submission">
             <fetchPlan extends="_base">
                 <property name="student" fetchPlan="_instance_name"/>
-                <property name="assigment" fetchPlan="_instance_name"/>
+                <property name="assigment" fetchPlan="_base"/>
                 <property name="gradedBy" fetchPlan="_instance_name"/>
             </fetchPlan>
             <loader id="submissionDl"/>
