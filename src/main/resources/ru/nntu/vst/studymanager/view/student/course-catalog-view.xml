@@ -13,6 +13,7 @@
                           select en.id from Enrollment en
                           where en.course.id = e.id
                             and en.student.id = :studentId
+                            and en.status <> 'CANCELLED'
                       )
                     order by e.title]]></query>
             </loader>
