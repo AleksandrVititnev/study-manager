@@ -40,6 +40,7 @@ class StudyWorkflowTest {
     @Autowired SystemAuthenticator authenticator;
     @Autowired StudyAccountService accounts;
     @Autowired DataManager constrainedDataManager;
+    @Autowired InstructorContentGuard contentGuard;
     private User otherInstructor;
 
     private User student;
@@ -237,6 +238,27 @@ class StudyWorkflowTest {
         Submission submitted = loadSubmission();
         assertThrows(AccessDeniedException.class,
                 () -> authenticator.withUser(otherInstructor.getUsername(), () -> grading.review(submitted.getId(), submitted.getVersion(), BigDecimal.TEN, null, false)));
+    }
+
+    @Test
+    void assignmentMaximumCannotInvalidateExistingGrades() {
+        UUID id = enrollment().getId();
+        assertEquals(StudentSubmissionService.Result.SUBMITTED, submit(id, "Answer"));
+        Submission submitted = loadSubmission();
+        assertEquals(InstructorGradingService.Result.SAVED,
+                grade(submitted.getId(), submitted.getVersion(), new BigDecimal("8.50"), null, false));
+
+        Assignment edited = dataManager.load(Assignment.class).id(assignment.getId())
+                .fetchPlan(b -> b.addFetchPlan("_base").add("lesson", "_instance_name")).one();
+        edited.setMaxScore(new BigDecimal("8.49"));
+        assertFalse(authenticator.withUser(instructor.getUsername(), () -> contentGuard.canWrite(edited)));
+        edited.setMaxScore(new BigDecimal("8.50"));
+        assertTrue(authenticator.withUser(instructor.getUsername(), () -> contentGuard.canWrite(edited)));
+        edited.setMaxScore(new BigDecimal("12.00"));
+        assertTrue(authenticator.withUser(instructor.getUsername(), () -> contentGuard.canWrite(edited)));
+        authenticator.withUser(instructor.getUsername(), () -> constrainedDataManager.save(edited));
+        assertEquals(0, new BigDecimal("12.00").compareTo(
+                dataManager.load(Assignment.class).id(assignment.getId()).one().getMaxScore()));
     }
 
     private <T> T asStudent(java.util.function.Supplier<T> action) {

@@ -42,7 +42,21 @@ public class InstructorContentGuard {
         UUID lessonId = assignment.getLesson().getId();
         return ownsLesson(assignment.getLesson())
                 && storedOwner("select a.lesson.module.course.instructor.id from Assignment a where a.id = :id", assignment.getId())
-                && sameParent("select a.lesson.id from Assignment a where a.id = :id", assignment.getId(), lessonId);
+                && sameParent("select a.lesson.id from Assignment a where a.id = :id", assignment.getId(), lessonId)
+                && preservesAwardedScores(assignment);
+    }
+
+    /** Existing grades must remain valid when an instructor changes the assignment maximum. */
+    private boolean preservesAwardedScores(Assignment assignment) {
+        if (assignment.getMaxScore() == null || assignment.getMaxScore().signum() <= 0) {
+            return false;
+        }
+        return dataManager.loadValue(
+                        "select count(s) from Submission s where s.assignment.id = :id and s.score > :maximum",
+                        Long.class)
+                .parameter("id", assignment.getId())
+                .parameter("maximum", assignment.getMaxScore())
+                .one() == 0;
     }
 
     private boolean ownsLesson(Lesson lesson) {
