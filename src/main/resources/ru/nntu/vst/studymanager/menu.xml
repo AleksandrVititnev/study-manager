@@ -11,6 +11,7 @@
         <item view="Lesson.list" title="msg://ru.nntu.vst.studymanager.view.lesson/lessonListView.title"/>
         <item view="Enrollment.list" title="msg://ru.nntu.vst.studymanager.view.enrollment/enrollmentListView.title"/>
         <item view="Assignment.list" title="msg://ru.nntu.vst.studymanager.view.assignment/assignmentListView.title"/>
+        <item view="Submission.list" title="msg://ru.nntu.vst.studymanager.view.submission/submissionListView.title"/>
     </menu>
 
 </menu-config>

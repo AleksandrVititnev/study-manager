@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:c="http://jmix.io/schema/flowui/jpql-condition"
+      title="msg://submissionListView.title"
+      focusComponent="submissionsDataGrid">
+    <data>
+        <collection id="submissionsDc"
+                    class="ru.nntu.vst.studymanager.entity.Submission">
+            <fetchPlan extends="_base">
+                <property name="student" fetchPlan="_instance_name"/>
+                <property name="assigment" fetchPlan="_instance_name"/>
+                <property name="gradedBy" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="submissionsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Submission e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <layout>
+        <genericFilter id="genericFilter"
+                       dataLoader="submissionsDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="submissionsDataGrid.createAction"/>
+                <button id="editButton" action="submissionsDataGrid.editAction"/>
+                <button id="removeButton" action="submissionsDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="submissionsDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="submissionsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  dataContainer="submissionsDc"
+                  columnReorderingAllowed="true">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="student"/>
+                <column property="assigment"/>
+                <column property="submittedAt"/>
+                <column property="status"/>
+                <column property="score"/>
+                <column property="gradedBy"/>
+                <column property="gradedAt"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>
