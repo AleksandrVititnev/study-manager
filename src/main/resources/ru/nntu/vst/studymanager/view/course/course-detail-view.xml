@@ -65,6 +65,8 @@
             <button action="modulesDataGrid.createAction"/>
             <button action="modulesDataGrid.editAction"/>
             <button action="modulesDataGrid.removeAction"/>
+            <button id="moveCourseModuleUp" text="msg://moveUp" icon="ARROW_UP"/>
+            <button id="moveCourseModuleDown" text="msg://moveDown" icon="ARROW_DOWN"/>
         </hbox>
         <dataGrid id="modulesDataGrid" dataContainer="modulesDc"
                   width="100%" minHeight="12em">
@@ -82,9 +84,9 @@
                 <action id="removeAction" type="list_remove"/>
             </actions>
             <columns>
-                <column property="orderNumber"/>
-                <column property="title"/>
-                <column property="description"/>
+                <column property="orderNumber" sortable="false"/>
+                <column property="title" sortable="false"/>
+                <column property="description" sortable="false"/>
             </columns>
         </dataGrid>
         <hbox id="detailActions">

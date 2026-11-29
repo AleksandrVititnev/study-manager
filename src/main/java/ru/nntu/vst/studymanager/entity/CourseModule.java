@@ -17,7 +17,7 @@ import java.util.ArrayList;
 
 @JmixEntity
 @Table(name = "COURSE_MODEL", indexes = {
-        @Index(name = "IDX_COURSE_MODEL_COURSE", columnList = "COURSE_ID, ORDER_NUMBER", unique = true)
+        @Index(name = "IDX_COURSE_MODEL_COURSE", columnList = "COURSE_ID, ORDER_NUMBER")
 })
 @Entity
 public class CourseModule {

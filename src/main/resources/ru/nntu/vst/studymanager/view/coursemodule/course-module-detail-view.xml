@@ -30,7 +30,7 @@
             </responsiveSteps>
             <textField id="titleField" property="title"/>
             <textArea id="descriptionField" height="9.5em" property="description"/>
-            <textField id="orderNumberField" property="orderNumber"/>
+            <textField id="orderNumberField" property="orderNumber" readOnly="true"/>
             <entityPicker id="courseField" property="course">
                 <actions>
                     <action id="entityLookupAction" type="entity_lookup"/>
@@ -43,6 +43,8 @@
             <button action="lessonsDataGrid.createAction"/>
             <button action="lessonsDataGrid.editAction"/>
             <button action="lessonsDataGrid.removeAction"/>
+            <button id="moveLessonUp" text="msg://moveUp" icon="ARROW_UP"/>
+            <button id="moveLessonDown" text="msg://moveDown" icon="ARROW_DOWN"/>
         </hbox>
         <dataGrid id="lessonsDataGrid" dataContainer="lessonsDc"
                   width="100%" minHeight="12em">
@@ -60,9 +62,9 @@
                 <action id="removeAction" type="list_remove"/>
             </actions>
             <columns>
-                <column property="orderNumber"/>
-                <column property="title"/>
-                <column property="description"/>
+                <column property="orderNumber" sortable="false"/>
+                <column property="title" sortable="false"/>
+                <column property="description" sortable="false"/>
             </columns>
         </dataGrid>
         <hbox id="detailActions">

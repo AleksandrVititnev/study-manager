@@ -13,7 +13,7 @@ import java.util.UUID;
 
 @JmixEntity
 @Table(name = "LESSON", indexes = {
-        @Index(name = "IDX_LESSON_MODULE", columnList = "MODULE_ID, ORDER_NUMBER", unique = true)
+        @Index(name = "IDX_LESSON_MODULE", columnList = "MODULE_ID, ORDER_NUMBER")
 })
 @Entity
 public class Lesson {
