@@ -1,13 +1,12 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import jakarta.persistence.LockModeType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.StudentRole;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -29,16 +28,16 @@ public class StudentSubmissionService {
                                  boolean editable) {}
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public StudentSubmissionService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public StudentSubmissionService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     @Transactional(readOnly = true)
     public List<AssignmentItem> load(UUID enrollmentId, UUID lessonId) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireEnrollment(enrollmentId, student, false);
         boolean belongs = dataManager.loadValue(
                 "select count(l) from Lesson l where l.id = :lessonId and l.module.course.id = :courseId", Long.class)
@@ -60,7 +59,7 @@ public class StudentSubmissionService {
     /** Loads all assignment summaries for one authorized enrollment in a constant number of queries. */
     @Transactional(readOnly = true)
     public Map<UUID, List<AssignmentItem>> loadCourseAssignments(UUID enrollmentId) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireEnrollment(enrollmentId, student, false);
         UUID courseId = enrollment.getCourse().getId();
         List<Assignment> assignments = dataManager.load(Assignment.class)
@@ -94,7 +93,7 @@ public class StudentSubmissionService {
 
     @Transactional
     public Result submit(UUID enrollmentId, UUID assignmentId, String answer) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireEnrollment(enrollmentId, student, true);
         if (enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
             throw new AccessDeniedException("Active enrollment required");
@@ -140,12 +139,4 @@ public class StudentSubmissionService {
         return loader.optional().orElseThrow(() -> new AccessDeniedException("Enrollment unavailable"));
     }
 
-    private User requireStudent() {
-        if (!(authentication.getUser() instanceof User student) || !student.isEnabled()
-                || authentication.getAuthentication().getAuthorities().stream()
-                .noneMatch(a -> a.getAuthority().equals("ROLE_" + StudentRole.CODE))) {
-            throw new AccessDeniedException("Student role required");
-        }
-        return student;
-    }
 }

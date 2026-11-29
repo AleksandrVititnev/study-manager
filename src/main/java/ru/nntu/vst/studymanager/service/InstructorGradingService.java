@@ -1,13 +1,12 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import jakarta.persistence.LockModeType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.InstructorRole;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,21 +17,17 @@ public class InstructorGradingService {
     public enum Result { SAVED, INVALID_SCORE, FEEDBACK_REQUIRED, NOT_SUBMITTED, STALE, COURSE_COMPLETED }
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public InstructorGradingService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public InstructorGradingService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     @Transactional
     public Result review(UUID submissionId, Integer expectedVersion, BigDecimal score,
                          String feedback, boolean returnForRevision) {
-        if (!(authentication.getUser() instanceof User instructor) || !instructor.isEnabled()
-                || authentication.getAuthentication().getAuthorities().stream()
-                .noneMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE))) {
-            throw new AccessDeniedException("Instructor role required");
-        }
+        User instructor = currentUser.requireInstructor();
         Submission initial = dataManager.load(Submission.class)
                 .query("select s from Submission s where s.id = :id and s.assigment.lesson.module.course.instructor.id = :instructorId")
                 .parameter("id", submissionId).parameter("instructorId", instructor.getId())

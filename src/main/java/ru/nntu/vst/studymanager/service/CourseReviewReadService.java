@@ -1,13 +1,11 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.StudentRole;
-import ru.nntu.vst.studymanager.security.InstructorRole;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -21,21 +19,18 @@ public class CourseReviewReadService {
                          Map<Integer, Long> distribution, List<ReviewItem> reviews) {}
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public CourseReviewReadService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public CourseReviewReadService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     @Transactional(readOnly = true)
     public Report load(UUID courseId) {
-        if (!(authentication.getUser() instanceof User user) || !user.isEnabled()) {
-            throw new AccessDeniedException("Course reviews unavailable");
-        }
-        var authorities = authentication.getAuthentication().getAuthorities();
-        boolean student = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + StudentRole.CODE));
-        boolean instructor = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE));
+        User user = currentUser.requireActiveUser();
+        boolean student = currentUser.isStudent();
+        boolean instructor = currentUser.isInstructor();
         if (!student && !instructor) throw new AccessDeniedException("Course reviews unavailable");
 
         String query = "select c from Course c where c.id = :courseId and ("

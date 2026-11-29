@@ -1,13 +1,12 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import jakarta.persistence.LockModeType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.StudentRole;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,23 +41,23 @@ public class ProgressService {
     }
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public ProgressService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public ProgressService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     @Transactional(readOnly = true)
     public CourseProgress load(UUID enrollmentId) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireEnrollment(enrollmentId, student, false);
         return snapshot(enrollment, student);
     }
 
     @Transactional
     public CourseProgress completeLesson(UUID enrollmentId, UUID lessonId) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireEnrollment(enrollmentId, student, true);
         if (enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
             throw new AccessDeniedException("Active enrollment required");
@@ -89,7 +88,7 @@ public class ProgressService {
 
     @Transactional
     public CourseProgress completeCourse(UUID enrollmentId) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireEnrollment(enrollmentId, student, true);
         CourseProgress result = snapshot(enrollment, student);
         if (enrollment.getStatus() == EnrollmentStatus.COMPLETED) return result;
@@ -159,12 +158,4 @@ public class ProgressService {
         return loader.optional().orElseThrow(() -> new AccessDeniedException("Enrollment unavailable"));
     }
 
-    private User requireStudent() {
-        if (!(authentication.getUser() instanceof User student) || !student.isEnabled()
-                || authentication.getAuthentication().getAuthorities().stream()
-                .noneMatch(a -> a.getAuthority().equals("ROLE_" + StudentRole.CODE))) {
-            throw new AccessDeniedException("Student role required");
-        }
-        return student;
-    }
 }
