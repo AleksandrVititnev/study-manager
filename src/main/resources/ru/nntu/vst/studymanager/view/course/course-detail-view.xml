@@ -11,6 +11,20 @@
             </fetchPlan>
             <loader id="courseDl"/>
         </instance>
+        <collection id="instructorsDc"
+                    class="ru.nntu.vst.studymanager.entity.User">
+            <fetchPlan extends="_instance_name"/>
+            <loader id="instructorsDl" readOnly="true">
+                <query>
+                    <![CDATA[select u from User u
+                    where exists (select r.id from sec_RoleAssignmentEntity r
+                        where r.username = u.username
+                          and r.roleCode = 'instructor-role'
+                          and r.roleType = 'resource')
+                    order by u.lastName, u.firstName, u.username]]>
+                </query>
+            </loader>
+        </collection>
     </data>
     <facets>
         <dataLoadCoordinator auto="true"/>
@@ -30,12 +44,8 @@
             <select id="difficultyLevelField" property="difficultyLevel"/>
             <select id="statusField" property="status"/>
             <dateTimePicker id="createdAtField" property="createdAt"/>
-            <entityPicker id="instructorField" property="instructor">
-                <actions>
-                    <action id="entityLookupAction" type="entity_lookup"/>
-                    <action id="entityClearAction" type="entity_clear"/>
-                </actions>
-            </entityPicker>
+            <entityComboBox id="instructorField" property="instructor"
+                            itemsContainer="instructorsDc"/>
             <entityPicker id="categoryField" property="category">
                 <actions>
                     <action id="entityLookupAction" type="entity_lookup"/>
