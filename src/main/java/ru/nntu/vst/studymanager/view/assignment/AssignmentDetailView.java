@@ -29,7 +29,7 @@ public class AssignmentDetailView extends StandardDetailView<Assignment> {
             lessonField.setReadOnly(true);
         }
         updateLanguageVisibility();
-        answerTypeField.addValueChangeListener(event -> updateLanguageVisibility());
+        answerTypeField.addValueChangeListener(changeEvent -> updateLanguageVisibility());
     }
     private void updateLanguageVisibility() {
         programmingLanguageField.setVisible(answerTypeField.getValue() == AnswerType.CODE);
