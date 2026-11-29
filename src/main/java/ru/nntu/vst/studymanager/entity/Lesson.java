@@ -3,6 +3,8 @@ package ru.nntu.vst.studymanager.entity;
 import io.jmix.core.DeletePolicy;
 import io.jmix.core.entity.annotation.JmixGeneratedValue;
 import io.jmix.core.entity.annotation.OnDeleteInverse;
+import io.jmix.core.entity.annotation.OnDelete;
+import io.jmix.core.metamodel.annotation.Composition;
 import io.jmix.core.metamodel.annotation.InstanceName;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import jakarta.persistence.*;
@@ -10,6 +12,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 
 @JmixEntity
 @Table(name = "LESSON", indexes = {
@@ -52,6 +56,20 @@ public class Lesson {
     @Column(name = "VERSION", nullable = false)
     @Version
     private Integer version;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "lesson")
+    @OrderBy("title ASC")
+    private List<Assignment> assignments = new ArrayList<>();
+
+    public List<Assignment> getAssignments() {
+        return assignments;
+    }
+
+    public void setAssignments(List<Assignment> assignments) {
+        this.assignments = assignments;
+    }
 
     public Integer getVersion() {
         return version;

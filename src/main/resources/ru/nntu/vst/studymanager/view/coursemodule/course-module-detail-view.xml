@@ -9,6 +9,9 @@
                 <property name="course" fetchPlan="_base"/>
                 <property name="lessons" fetchPlan="_base">
                     <property name="module" fetchPlan="_instance_name"/>
+                    <property name="assignments" fetchPlan="_base">
+                        <property name="lesson" fetchPlan="_instance_name"/>
+                    </property>
                 </property>
             </fetchPlan>
             <loader id="courseModuleDl"/>

@@ -34,7 +34,7 @@ public interface InstructorRole {
 
     @EntityPolicy(entityClass = Lesson.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})
     @EntityAttributePolicy(entityClass = Lesson.class, attributes = {"title", "module"}, action = EntityAttributePolicyAction.VIEW)
-    @EntityAttributePolicy(entityClass = Lesson.class, attributes = {"title", "description", "videoUrl", "material", "orderNumber", "module"}, action = EntityAttributePolicyAction.MODIFY)
+    @EntityAttributePolicy(entityClass = Lesson.class, attributes = {"title", "description", "videoUrl", "material", "orderNumber", "module", "assignments"}, action = EntityAttributePolicyAction.MODIFY)
     void lesson();
 
     @EntityPolicy(entityClass = Assignment.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})

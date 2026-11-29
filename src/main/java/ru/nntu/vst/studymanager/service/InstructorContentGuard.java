@@ -41,10 +41,15 @@ public class InstructorContentGuard {
     public boolean canWrite(Assignment assignment) {
         if (assignment.getLesson() == null) return false;
         UUID lessonId = assignment.getLesson().getId();
-        return dataManager.loadValue("select l.module.course.instructor.id from Lesson l where l.id = :id", UUID.class)
-                .parameter("id", lessonId).optional().filter(instructorId()::equals).isPresent()
+        return ownsLesson(assignment.getLesson())
                 && storedOwner("select a.lesson.module.course.instructor.id from Assignment a where a.id = :id", assignment.getId())
                 && sameParent("select a.lesson.id from Assignment a where a.id = :id", assignment.getId(), lessonId);
+    }
+
+    private boolean ownsLesson(Lesson lesson) {
+        return dataManager.loadValue("select l.module.course.instructor.id from Lesson l where l.id = :id", UUID.class)
+                .parameter("id", lesson.getId()).optional().map(instructorId()::equals)
+                .orElseGet(() -> lesson.getModule() != null && ownsModule(lesson.getModule()));
     }
 
     private boolean ownsCourse(Course course) {

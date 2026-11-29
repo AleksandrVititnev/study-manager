@@ -7,8 +7,12 @@
                   class="ru.nntu.vst.studymanager.entity.Lesson">
             <fetchPlan extends="_base">
                 <property name="module" fetchPlan="_base"/>
+                <property name="assignments" fetchPlan="_base">
+                    <property name="lesson" fetchPlan="_instance_name"/>
+                </property>
             </fetchPlan>
             <loader id="lessonDl"/>
+            <collection id="assignmentsDc" property="assignments"/>
         </instance>
     </data>
     <facets>
@@ -36,6 +40,31 @@
                 </actions>
             </entityPicker>
         </formLayout>
+        <h3 text="msg://assignmentsSection"/>
+        <hbox>
+            <button action="assignmentsDataGrid.createAction"/>
+            <button action="assignmentsDataGrid.editAction"/>
+        </hbox>
+        <dataGrid id="assignmentsDataGrid" dataContainer="assignmentsDc"
+                  width="100%" minHeight="12em">
+            <actions>
+                <action id="createAction" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="editAction" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+            </actions>
+            <columns resizable="true">
+                <column property="title"/>
+                <column property="deadline"/>
+                <column property="maxScore"/>
+            </columns>
+        </dataGrid>
         <hbox id="detailActions">
             <button id="saveAndCloseButton" action="saveCloseAction"/>
             <button id="closeButton" action="closeAction"/>
