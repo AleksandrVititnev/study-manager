@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:c="http://jmix.io/schema/flowui/jpql-condition"
+      title="msg://progressListView.title"
+      focusComponent="progressesDataGrid">
+    <data>
+        <collection id="progressesDc"
+                    class="ru.nntu.vst.studymanager.entity.Progress">
+            <fetchPlan extends="_base">
+                <property name="student" fetchPlan="_instance_name"/>
+                <property name="lesson" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="progressesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Progress e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <layout>
+        <genericFilter id="genericFilter"
+                       dataLoader="progressesDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="progressesDataGrid.createAction"/>
+                <button id="editButton" action="progressesDataGrid.editAction"/>
+                <button id="removeButton" action="progressesDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="progressesDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="progressesDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  dataContainer="progressesDc"
+                  columnReorderingAllowed="true">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="student"/>
+                <column property="lesson"/>
+                <column property="completed"/>
+                <column property="completedAt"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>
