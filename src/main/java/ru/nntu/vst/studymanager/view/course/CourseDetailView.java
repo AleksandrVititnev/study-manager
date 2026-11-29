@@ -97,9 +97,12 @@ public class CourseDetailView extends StandardDetailView<Course> {
         }
 
         Dialog dialog = new Dialog();
+        dialog.setId("curriculumGenerationDialog");
         dialog.setHeaderTitle(messageBundle.getMessage("generateCurriculum"));
         IntegerField moduleCount = countField("moduleCount", 3);
         IntegerField lessonCount = countField("lessonCount", 4);
+        moduleCount.setId("moduleCountField");
+        lessonCount.setId("lessonCountField");
         dialog.add(new VerticalLayout(moduleCount, lessonCount));
 
         Button cancel = new Button(messageBundle.getMessage("cancelGeneration"),
@@ -123,6 +126,7 @@ public class CourseDetailView extends StandardDetailView<Course> {
             }
             dialog.close();
         });
+        generate.setId("confirmGenerationButton");
         dialog.getFooter().add(cancel, generate);
         dialog.open();
     }

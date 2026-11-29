@@ -13,8 +13,8 @@
     <layout>
         <hbox>
             <button id="openReviewsButton" text="msg://openReviews"/>
-            <button action="coursesDataGrid.createAction"/>
-            <button action="coursesDataGrid.editAction"/>
+            <button id="createCourseButton" action="coursesDataGrid.createAction"/>
+            <button id="editCourseButton" action="coursesDataGrid.editAction"/>
             <button id="openProgressButton" text="msg://openProgress"/>
             <button id="openSubmissionsButton" text="msg://openSubmissions"/>
             <simplePagination id="pagination" dataLoader="coursesDl"/>
