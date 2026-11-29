@@ -24,6 +24,7 @@
             <properties include="title|difficultyLevel|category"/>
         </genericFilter>
         <hbox>
+            <button id="openReviewsButton" text="msg://openReviews"/>
             <button id="enrollButton" text="msg://enrollButton"/>
             <simplePagination id="pagination" dataLoader="coursesDl"/>
         </hbox>

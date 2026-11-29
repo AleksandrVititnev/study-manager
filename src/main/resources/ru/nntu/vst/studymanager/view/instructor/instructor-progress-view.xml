@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://jmix.io/schema/flowui/view" title="msg://instructorProgressTitle">
+    <layout>
+        <hbox width="100%" alignItems="CENTER">
+            <button id="backButton" text="msg://progressBack"/>
+            <button id="refreshProgressButton" text="msg://progressRefresh" icon="REFRESH"/>
+        </hbox>
+        <span id="courseScope"/>
+        <span id="summary"/>
+        <vbox id="reportBox" width="100%" padding="false"/>
+    </layout>
+</view>

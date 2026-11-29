@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://jmix.io/schema/flowui/view" title="msg://instructorSubmissionsTitle">
+    <data>
+        <collection id="submissionsDc" class="ru.nntu.vst.studymanager.entity.Submission">
+            <fetchPlan extends="_base">
+                <property name="student" fetchPlan="_instance_name"/>
+                <property name="assigment" fetchPlan="_base">
+                    <property name="lesson" fetchPlan="_base">
+                        <property name="module" fetchPlan="_base">
+                            <property name="course" fetchPlan="_instance_name"/>
+                        </property>
+                    </property>
+                </property>
+            </fetchPlan>
+            <loader id="submissionsDl" readOnly="true">
+                <query><![CDATA[select s from Submission s
+                    join s.assigment a
+                    join a.lesson l
+                    join l.module m
+                    join m.course c
+                    where c.instructor.id = :instructorId
+                      and (:allCourses = true or c.id = :courseId)
+                    order by s.submittedAt desc]]></query>
+            </loader>
+        </collection>
+    </data>
+    <layout>
+        <span id="courseScope"/>
+        <genericFilter id="genericFilter" dataLoader="submissionsDl">
+            <properties include="status|student|assigment|submittedAt"/>
+        </genericFilter>
+        <hbox>
+            <button id="reviewButton" text="msg://reviewSubmission"/>
+            <button id="allCoursesButton" text="msg://allCourses"/>
+            <simplePagination id="pagination" dataLoader="submissionsDl"/>
+        </hbox>
+        <dataGrid id="submissionsDataGrid" dataContainer="submissionsDc" width="100%" minHeight="20em">
+            <columns resizable="true">
+                <column property="assigment.lesson.module.course"/>
+                <column property="assigment"/>
+                <column property="student"/>
+                <column property="submittedAt"/>
+                <column property="status"/>
+                <column property="score"/>
+                <column property="gradedAt"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>
