@@ -1,6 +1,9 @@
 package ru.nntu.vst.studymanager.view.student;
 
 import com.vaadin.flow.component.ClickEvent;
+import com.vaadin.flow.component.textfield.TextArea;
+import ru.nntu.vst.studymanager.service.StudentSubmissionService;
+import java.time.format.DateTimeFormatter;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
@@ -26,6 +29,8 @@ import java.util.UUID;
 @ViewController(id = "Student.course")
 @ViewDescriptor(path = "student-course-view.xml")
 public class StudentCourseView extends StandardView implements BeforeEnterObserver {
+    @Autowired
+    private StudentSubmissionService submissionService;
     @Autowired
     private ProgressService progressService;
     @Autowired
@@ -119,8 +124,53 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             video.getElement().setAttribute("rel", "noopener noreferrer");
             lessonBox.add(video);
         }
-        completeButton.setEnabled(!course.archived() && !lesson.completed());
-        completeButton.setText(messageBundle.getMessage(lesson.completed() ? "lessonCompleted" : "completeLesson"));
+        renderAssignments(lesson.id());
+        completeButton.setEnabled(!course.archived());
+        completeButton.setText(messageBundle.getMessage(lesson.completed() ? "checkCourseCompletion" : "completeLesson"));
+    }
+
+    private void renderAssignments(UUID lessonId) {
+        var assignments = submissionService.load(enrollmentId, lessonId);
+        if (assignments.isEmpty()) return;
+        lessonBox.add(new H3(messageBundle.getMessage("lessonAssignments")));
+        for (var assignment : assignments) {
+            VerticalLayout card = new VerticalLayout();
+            card.setWidthFull();
+            card.getStyle().set("border", "1px solid var(--lumo-contrast-20pct)").set("border-radius", "8px");
+            card.add(new H3(assignment.title()));
+            if (assignment.description() != null) card.add(new Span(assignment.description()));
+            card.add(new Span(messageBundle.formatMessage("assignmentMaxScore", assignment.maxScore().stripTrailingZeros().toPlainString())));
+            card.add(new Span(messageBundle.formatMessage("assignmentDeadline",
+                    assignment.deadline() == null ? messageBundle.getMessage("noDeadline")
+                            : assignment.deadline().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))));
+            String status = assignment.status() == null ? "NOT_SUBMITTED" : assignment.status().name();
+            card.add(new Span(messageBundle.getMessage("submissionStatus." + status)));
+            if (assignment.score() != null) card.add(new Span(messageBundle.formatMessage("assignmentScore",
+                    assignment.score().stripTrailingZeros().toPlainString())));
+            if (assignment.feedback() != null) card.add(new Span(messageBundle.formatMessage("assignmentFeedback", assignment.feedback())));
+            TextArea answer = new TextArea(messageBundle.getMessage("assignmentAnswer"));
+            answer.setWidthFull();
+            answer.setValue(assignment.answer() == null ? "" : assignment.answer());
+            answer.setReadOnly(!assignment.editable());
+            card.add(answer);
+            if (assignment.editable()) {
+                Button send = new Button(messageBundle.getMessage("submitAnswer"), click -> {
+                    try {
+                        var result = submissionService.submit(enrollmentId, assignment.id(), answer.getValue());
+                        notifications.create(messageBundle.getMessage("submitResult." + result.name())).show();
+                        if (result == StudentSubmissionService.Result.SUBMITTED) {
+                            course = progressService.load(enrollmentId);
+                            renderCourse();
+                        }
+                    } catch (AccessDeniedException ex) {
+                        notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
+                        getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));
+                    }
+                });
+                card.add(send);
+            }
+            lessonBox.add(card);
+        }
     }
 
     private boolean safeVideoUrl(String url) {
@@ -141,6 +191,8 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             course = progressService.completeLesson(enrollmentId, selectedLessonId);
             renderCourse();
             notifications.create(messageBundle.getMessage(course.archived() ? "courseCompleted" : "lessonCompleted")).show();
+        } catch (ProgressService.PendingAssignmentsException ex) {
+            notifications.create(messageBundle.getMessage("pendingAssignments")).show();
         } catch (AccessDeniedException ex) {
             notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
             getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));

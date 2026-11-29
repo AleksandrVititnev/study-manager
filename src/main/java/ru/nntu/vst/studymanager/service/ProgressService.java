@@ -27,6 +27,8 @@ public class ProgressService {
         }
     }
 
+    public static class PendingAssignmentsException extends RuntimeException {}
+
     private final UnconstrainedDataManager dataManager;
     private final CurrentAuthentication authentication;
 
@@ -55,6 +57,11 @@ public class ProgressService {
                 .parameter("courseId", enrollment.getCourse().getId())
                 .optional().orElseThrow(() -> new AccessDeniedException("Lesson unavailable"));
 
+        long pending = dataManager.loadValue(
+                "select count(a) from Assignment a where a.lesson.id = :lessonId and not exists (select s.id from Submission s where s.assigment.id = a.id and s.student.id = :studentId and s.status in ('SUBMITTED', 'GRADED'))",
+                Long.class).parameter("lessonId", lessonId).parameter("studentId", student.getId()).one();
+        if (pending > 0) throw new PendingAssignmentsException();
+
         Progress progress = dataManager.load(Progress.class)
                 .query("select p from Progress p where p.student.id = :studentId and p.lesson.id = :lessonId")
                 .parameter("studentId", student.getId())
@@ -71,13 +78,21 @@ public class ProgressService {
             dataManager.save(progress);
         }
         CourseProgress result = snapshot(enrollment, student);
-        if (result.total() > 0 && result.completed() == result.total()) {
+        if (result.total() > 0 && result.completed() == result.total()
+                && allAssignmentsSubmitted(enrollment, student)) {
             enrollment.setStatus(EnrollmentStatus.COMPLETED);
             enrollment.setCompletedAt(LocalDateTime.now());
             dataManager.save(enrollment);
             return new CourseProgress(result.title(), true, result.modules(), result.completed(), result.total());
         }
         return result;
+    }
+
+    private boolean allAssignmentsSubmitted(Enrollment enrollment, User student) {
+        return dataManager.loadValue(
+                "select count(a) from Assignment a where a.lesson.module.course.id = :courseId and not exists (select s.id from Submission s where s.assigment.id = a.id and s.student.id = :studentId and s.status in ('SUBMITTED', 'GRADED'))",
+                Long.class).parameter("courseId", enrollment.getCourse().getId())
+                .parameter("studentId", student.getId()).one() == 0;
     }
 
     private CourseProgress snapshot(Enrollment enrollment, User student) {
