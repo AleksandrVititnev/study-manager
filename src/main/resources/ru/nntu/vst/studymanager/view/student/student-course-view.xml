@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://jmix.io/schema/flowui/view" title="msg://studentCourseTitle">
+    <layout>
+        <hbox width="100%" alignItems="CENTER">
+            <h2 id="courseTitle"/>
+            <button id="finishCourseButton" text="msg://finishCourse"/>
+        </hbox>
+        <span id="progressText"/>
+        <progressBar id="progressBar" width="100%"/>
+        <hbox width="100%" alignItems="START">
+            <vbox id="curriculumBox" width="35%" padding="false"/>
+            <vbox width="65%" padding="false">
+                <vbox id="lessonBox" width="100%" padding="false"/>
+                <button id="completeButton" text="msg://completeLesson" enabled="false"/>
+            </vbox>
+        </hbox>
+    </layout>
+</view>
