@@ -14,8 +14,8 @@ import ru.nntu.vst.studymanager.entity.*;
 public interface StudentRole {
     String CODE = "student-role";
 
-    @MenuPolicy(menuIds = {"Course.catalog", "Student.myCourses"})
-    @ViewPolicy(viewIds = {"Course.catalog", "Student.myCourses"})
+    @MenuPolicy(menuIds = {"Course.catalog", "Student.myCourses", "Student.courseArchive"})
+    @ViewPolicy(viewIds = {"Course.catalog", "Student.myCourses", "Student.courseArchive"})
     void screens();
 
     @EntityPolicy(entityClass = Course.class, actions = EntityPolicyAction.READ)

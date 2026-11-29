@@ -37,8 +37,13 @@ public class MyCoursesView extends StandardView {
     @Subscribe("cancelEnrollmentButton")
     public void onCancelEnrollment(final ClickEvent<Button> event) {
         Enrollment enrollment = enrollmentsDataGrid.getSingleSelectedItem();
-        if (enrollment == null || enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
+        if (enrollment == null) {
             notifications.create(messageBundle.getMessage("selectActiveEnrollment")).show();
+            return;
+        }
+        if (enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
+            notifications.create(messageBundle.getMessage("enrollmentNotActive")).show();
+            enrollmentsDl.load();
             return;
         }
 
@@ -53,7 +58,7 @@ public class MyCoursesView extends StandardView {
             StudentEnrollmentService.CancelResult result = enrollmentService.cancel(enrollment.getId());
             notifications.create(messageBundle.getMessage(
                     result == StudentEnrollmentService.CancelResult.CANCELLED
-                            ? "enrollmentCancelled" : "selectActiveEnrollment")).show();
+                            ? "enrollmentCancelled" : "enrollmentNotActive")).show();
             enrollmentsDl.load();
         });
         dialog.open();

@@ -16,6 +16,7 @@
         <item view="CourseReview.list" title="msg://ru.nntu.vst.studymanager.view.coursereview/courseReviewListView.title"/>
         <item view="Course.catalog" title="msg://ru.nntu.vst.studymanager.view.student/courseCatalogTitle"/>
         <item view="Student.myCourses" title="msg://ru.nntu.vst.studymanager.view.student/myCoursesTitle"/>
+        <item view="Student.courseArchive" title="msg://ru.nntu.vst.studymanager.view.student/courseArchiveTitle"/>
     </menu>
 
 </menu-config>

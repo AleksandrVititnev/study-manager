@@ -6,7 +6,7 @@
                 <property name="course" fetchPlan="_base"/>
             </fetchPlan>
             <loader id="enrollmentsDl" readOnly="true">
-                <query><![CDATA[select e from Enrollment e where e.student.id = :studentId and e.status <> 'CANCELLED' order by e.enrolledAt desc]]></query>
+                <query><![CDATA[select e from Enrollment e where e.student.id = :studentId and e.status = 'ACTIVE' order by e.enrolledAt desc]]></query>
             </loader>
         </collection>
     </data>
@@ -20,7 +20,6 @@
                 <column property="course"/>
                 <column property="status"/>
                 <column property="enrolledAt"/>
-                <column property="completedAt"/>
             </columns>
         </dataGrid>
     </layout>
