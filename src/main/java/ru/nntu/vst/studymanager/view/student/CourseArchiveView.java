@@ -72,8 +72,10 @@ public class CourseArchiveView extends StandardView {
         try {
             var existing = reviewService.load(enrollment.getId());
             Dialog dialog = new Dialog();
+            dialog.setId("courseReviewDialog");
             dialog.setHeaderTitle(messageBundle.getMessage("reviewCourse") + ": " + enrollment.getCourse().getTitle());
             Select<Integer> rating = new Select<>();
+            rating.setId("courseRatingField");
             rating.setLabel(messageBundle.getMessage("reviewRating"));
             rating.setItems(1, 2, 3, 4, 5);
             rating.setItemLabelGenerator(value -> "★".repeat(value) + "☆".repeat(5 - value) + " (" + value + ")");
@@ -81,13 +83,14 @@ public class CourseArchiveView extends StandardView {
             rating.setRequiredIndicatorVisible(true);
             rating.setWidthFull();
             TextArea comment = new TextArea(messageBundle.getMessage("reviewComment"));
+            comment.setId("courseReviewCommentField");
             comment.setWidthFull();
             comment.setValue(existing.text() == null ? "" : existing.text());
             dialog.add(new VerticalLayout(rating, comment));
             dialog.setWidth("500px");
             dialog.setMaxWidth("95vw");
             dialog.getFooter().add(new Button(messageBundle.getMessage("reviewCancel"), e -> dialog.close()));
-            dialog.getFooter().add(new Button(messageBundle.getMessage("reviewSave"), e -> {
+            Button save = new Button(messageBundle.getMessage("reviewSave"), e -> {
                 if (rating.getValue() == null) {
                     rating.setInvalid(true);
                     rating.setErrorMessage(messageBundle.getMessage("reviewRatingRequired"));
@@ -102,7 +105,9 @@ public class CourseArchiveView extends StandardView {
                     notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
                     enrollmentsDl.load();
                 }
-            }));
+            });
+            save.setId("saveCourseReviewButton");
+            dialog.getFooter().add(save);
             dialog.open();
         } catch (AccessDeniedException ex) {
             notifications.create(messageBundle.getMessage("courseAccessDenied")).show();

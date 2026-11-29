@@ -275,6 +275,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
     public void onFinishCourse(final ClickEvent<Button> event) {
         if (course == null || course.archived()) return;
         ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setId("finishCourseDialog");
         dialog.setHeader(messageBundle.getMessage("finishCourse"));
         dialog.setText(messageBundle.getMessage("finishCourseConfirm"));
         dialog.setCancelable(true);
