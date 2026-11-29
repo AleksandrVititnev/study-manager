@@ -39,9 +39,9 @@ public class InstructorDashboardService {
         for (Course course : courses) counts.put(course.getId(), new Counts());
 
         var submissions = dataManager.loadValues(
-                "select s.assigment.lesson.module.course.id, s.status, count(s) from Submission s "
-                        + "where s.assigment.lesson.module.course.instructor.id = :instructorId "
-                        + "group by s.assigment.lesson.module.course.id, s.status")
+                "select s.assignment.lesson.module.course.id, s.status, count(s) from Submission s "
+                        + "where s.assignment.lesson.module.course.instructor.id = :instructorId "
+                        + "group by s.assignment.lesson.module.course.id, s.status")
                 .properties("courseId", "status", "amount")
                 .parameter("instructorId", instructorId).list();
         for (var row : submissions) {

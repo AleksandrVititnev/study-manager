@@ -47,6 +47,6 @@ public interface InstructorRole {
     void user();
 
     @EntityPolicy(entityClass = Submission.class, actions = EntityPolicyAction.READ)
-    @EntityAttributePolicy(entityClass = Submission.class, attributes = {"student", "assigment", "answer", "status", "score", "submittedAt", "gradedAt", "feedback", "gradedBy"}, action = EntityAttributePolicyAction.VIEW)
+    @EntityAttributePolicy(entityClass = Submission.class, attributes = {"student", "assignment", "answer", "status", "score", "submittedAt", "gradedAt", "feedback", "gradedBy"}, action = EntityAttributePolicyAction.VIEW)
     void submission();
 }

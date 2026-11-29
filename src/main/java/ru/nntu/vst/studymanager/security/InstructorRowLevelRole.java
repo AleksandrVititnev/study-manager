@@ -25,7 +25,7 @@ public interface InstructorRowLevelRole {
     @JpqlRowLevelPolicy(entityClass = Assignment.class, where = "{E}.lesson.module.course.instructor.id = :current_user_id")
     void assignment();
 
-    @JpqlRowLevelPolicy(entityClass = Submission.class, where = "{E}.assigment.lesson.module.course.instructor.id = :current_user_id")
+    @JpqlRowLevelPolicy(entityClass = Submission.class, where = "{E}.assignment.lesson.module.course.instructor.id = :current_user_id")
     void submission();
     @PredicateRowLevelPolicy(entityClass = Course.class, actions = {RowLevelPolicyAction.CREATE, RowLevelPolicyAction.UPDATE})
     default RowLevelBiPredicate<Course, ApplicationContext> writeCourse() {

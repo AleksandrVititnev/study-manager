@@ -29,20 +29,20 @@ public class InstructorGradingService {
                          String feedback, boolean returnForRevision) {
         User instructor = currentUser.requireInstructor();
         Submission initial = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.id = :id and s.assigment.lesson.module.course.instructor.id = :instructorId")
+                .query("select s from Submission s where s.id = :id and s.assignment.lesson.module.course.instructor.id = :instructorId")
                 .parameter("id", submissionId).parameter("instructorId", instructor.getId())
                 .fetchPlan(b -> b.addFetchPlan("_base").add("student", "_instance_name")
-                        .add("assigment", a -> a.addFetchPlan("_base").add("lesson", l -> l.add("module", m -> m.add("course", "_instance_name")))))
+                        .add("assignment", a -> a.addFetchPlan("_base").add("lesson", l -> l.add("module", m -> m.add("course", "_instance_name")))))
                 .optional().orElseThrow(() -> new AccessDeniedException("Submission unavailable"));
-        UUID courseId = initial.getAssigment().getLesson().getModule().getCourse().getId();
+        UUID courseId = initial.getAssignment().getLesson().getModule().getCourse().getId();
         Enrollment enrollment = dataManager.load(Enrollment.class)
                 .query("select e from Enrollment e where e.course.id = :courseId and e.student.id = :studentId")
                 .parameter("courseId", courseId).parameter("studentId", initial.getStudent().getId())
                 .lockMode(LockModeType.PESSIMISTIC_WRITE).optional().orElse(null);
         Submission submission = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.id = :id and s.assigment.lesson.module.course.instructor.id = :instructorId")
+                .query("select s from Submission s where s.id = :id and s.assignment.lesson.module.course.instructor.id = :instructorId")
                 .parameter("id", submissionId).parameter("instructorId", instructor.getId())
-                .fetchPlan(b -> b.addFetchPlan("_base").add("assigment", "_base"))
+                .fetchPlan(b -> b.addFetchPlan("_base").add("assignment", "_base"))
                 .lockMode(LockModeType.PESSIMISTIC_WRITE)
                 .optional().orElseThrow(() -> new AccessDeniedException("Submission unavailable"));
         if (!java.util.Objects.equals(expectedVersion, submission.getVersion())) return Result.STALE;
@@ -57,7 +57,7 @@ public class InstructorGradingService {
             submission.setGradedAt(null);
         } else {
             if (score == null || score.signum() < 0 || score.scale() > 2
-                    || score.compareTo(submission.getAssigment().getMaxScore()) > 0) return Result.INVALID_SCORE;
+                    || score.compareTo(submission.getAssignment().getMaxScore()) > 0) return Result.INVALID_SCORE;
             submission.setStatus(SubmissionStatus.GRADED);
             submission.setScore(score);
             submission.setGradedAt(LocalDateTime.now());

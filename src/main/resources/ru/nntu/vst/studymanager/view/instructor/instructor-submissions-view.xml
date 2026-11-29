@@ -4,7 +4,7 @@
         <collection id="submissionsDc" class="ru.nntu.vst.studymanager.entity.Submission">
             <fetchPlan extends="_base">
                 <property name="student" fetchPlan="_instance_name"/>
-                <property name="assigment" fetchPlan="_base">
+                <property name="assignment" fetchPlan="_base">
                     <property name="lesson" fetchPlan="_base">
                         <property name="module" fetchPlan="_base">
                             <property name="course" fetchPlan="_instance_name"/>
@@ -14,7 +14,7 @@
             </fetchPlan>
             <loader id="submissionsDl" readOnly="true">
                 <query><![CDATA[select s from Submission s
-                    join s.assigment a
+                    join s.assignment a
                     join a.lesson l
                     join l.module m
                     join m.course c
@@ -27,7 +27,7 @@
     <layout>
         <span id="courseScope"/>
         <genericFilter id="genericFilter" dataLoader="submissionsDl">
-            <properties include="status|student|assigment|submittedAt"/>
+            <properties include="status|student|assignment|submittedAt"/>
         </genericFilter>
         <hbox>
             <button id="reviewButton" text="msg://reviewSubmission"/>
@@ -36,8 +36,8 @@
         </hbox>
         <dataGrid id="submissionsDataGrid" dataContainer="submissionsDc" width="100%" minHeight="20em">
             <columns resizable="true">
-                <column property="assigment.lesson.module.course"/>
-                <column property="assigment"/>
+                <column property="assignment.lesson.module.course"/>
+                <column property="assignment"/>
                 <column property="student"/>
                 <column property="submittedAt"/>
                 <column property="status"/>

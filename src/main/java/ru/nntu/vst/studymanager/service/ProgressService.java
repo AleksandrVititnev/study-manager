@@ -111,7 +111,7 @@ public class ProgressService {
                 .query("select a from Assignment a where a.lesson.module.course.id = :courseId order by a.title")
                 .parameter("courseId", courseId).list();
         Set<UUID> gradedIds = new HashSet<>(dataManager.loadValue(
-                "select s.assigment.id from Submission s where s.student.id = :studentId and s.assigment.lesson.module.course.id = :courseId and s.status = :status and s.score is not null",
+                "select s.assignment.id from Submission s where s.student.id = :studentId and s.assignment.lesson.module.course.id = :courseId and s.status = :status and s.score is not null",
                 UUID.class).parameter("studentId", student.getId())
                 .parameter("courseId", courseId)
                 .parameter("status", SubmissionStatus.GRADED.getId()).list());

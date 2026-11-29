@@ -75,18 +75,18 @@ public class InstructorContentGuard {
     public boolean canDelete(CourseModule module) {
         return mayDelete("select m.course.id from CourseModule m where m.id = :id and m.course.instructor.id = :instructorId and m.course.status = 'DRAFT'", module.getId())
                 && noReferences("select count(p) from Progress p where p.lesson.module.id = :id", module.getId())
-                && noReferences("select count(s) from Submission s where s.assigment.lesson.module.id = :id", module.getId());
+                && noReferences("select count(s) from Submission s where s.assignment.lesson.module.id = :id", module.getId());
     }
 
     public boolean canDelete(Lesson lesson) {
         return mayDelete("select l.module.course.id from Lesson l where l.id = :id and l.module.course.instructor.id = :instructorId and l.module.course.status = 'DRAFT'", lesson.getId())
                 && noReferences("select count(p) from Progress p where p.lesson.id = :id", lesson.getId())
-                && noReferences("select count(s) from Submission s where s.assigment.lesson.id = :id", lesson.getId());
+                && noReferences("select count(s) from Submission s where s.assignment.lesson.id = :id", lesson.getId());
     }
 
     public boolean canDelete(Assignment assignment) {
         return mayDelete("select a.lesson.module.course.id from Assignment a where a.id = :id and a.lesson.module.course.instructor.id = :instructorId and a.lesson.module.course.status = 'DRAFT'", assignment.getId())
-                && noReferences("select count(s) from Submission s where s.assigment.id = :id", assignment.getId());
+                && noReferences("select count(s) from Submission s where s.assignment.id = :id", assignment.getId());
     }
 
     private boolean mayDelete(String query, UUID id) {

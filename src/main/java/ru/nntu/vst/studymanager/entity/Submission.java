@@ -15,9 +15,9 @@ import java.util.UUID;
 @JmixEntity
 @Table(name = "SUBMISSION", indexes = {
         @Index(name = "IDX_SUBMISSION_STUDENT", columnList = "STUDENT_ID"),
-        @Index(name = "IDX_SUBMISSION_ASSIGMENT", columnList = "ASSIGMENT_ID"),
+        @Index(name = "IDX_SUBMISSION_ASSIGMENT", columnList = "ASSIGNMENT_ID"),
         @Index(name = "IDX_SUBMISSION_GRADED_BY", columnList = "GRADED_BY_ID"),
-        @Index(name = "IDX_SUBMISSION_UNQ", columnList = "STUDENT_ID, ASSIGMENT_ID", unique = true)
+        @Index(name = "IDX_SUBMISSION_UNQ", columnList = "STUDENT_ID, ASSIGNMENT_ID", unique = true)
 })
 @Entity
 public class Submission {
@@ -33,10 +33,10 @@ public class Submission {
     private User student;
 
     @OnDeleteInverse(DeletePolicy.DENY)
-    @JoinColumn(name = "ASSIGMENT_ID", nullable = false)
+    @JoinColumn(name = "ASSIGNMENT_ID", nullable = false)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private Assignment assigment;
+    private Assignment assignment;
 
     @Column(name = "ANSWER", nullable = false)
     @Lob
@@ -127,12 +127,12 @@ public class Submission {
         this.answer = answer;
     }
 
-    public Assignment getAssigment() {
-        return assigment;
+    public Assignment getAssignment() {
+        return assignment;
     }
 
-    public void setAssigment(Assignment assigment) {
-        this.assigment = assigment;
+    public void setAssignment(Assignment assignment) {
+        this.assignment = assignment;
     }
 
     public User getStudent() {

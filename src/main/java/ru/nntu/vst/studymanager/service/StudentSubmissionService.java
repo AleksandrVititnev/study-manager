@@ -48,10 +48,10 @@ public class StudentSubmissionService {
                 .query("select a from Assignment a where a.lesson.id = :lessonId order by a.title, a.id")
                 .parameter("lessonId", lessonId).list();
         Map<UUID, Submission> submissions = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.student.id = :studentId and s.assigment.lesson.id = :lessonId")
+                .query("select s from Submission s where s.student.id = :studentId and s.assignment.lesson.id = :lessonId")
                 .parameter("studentId", student.getId()).parameter("lessonId", lessonId)
-                .fetchPlan(b -> b.addFetchPlan("_base").add("assigment", "_instance_name"))
-                .list().stream().collect(Collectors.toMap(s -> s.getAssigment().getId(), s -> s));
+                .fetchPlan(b -> b.addFetchPlan("_base").add("assignment", "_instance_name"))
+                .list().stream().collect(Collectors.toMap(s -> s.getAssignment().getId(), s -> s));
         LocalDateTime now = LocalDateTime.now();
         return assignments.stream().map(a -> toItem(a, submissions.get(a.getId()), enrollment, now)).toList();
     }
@@ -67,10 +67,10 @@ public class StudentSubmissionService {
                 .parameter("courseId", courseId)
                 .fetchPlan(b -> b.addFetchPlan("_base").add("lesson", "_instance_name")).list();
         Map<UUID, Submission> submissions = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.student.id = :studentId and s.assigment.lesson.module.course.id = :courseId")
+                .query("select s from Submission s where s.student.id = :studentId and s.assignment.lesson.module.course.id = :courseId")
                 .parameter("studentId", student.getId()).parameter("courseId", courseId)
-                .fetchPlan(b -> b.addFetchPlan("_base").add("assigment", "_instance_name"))
-                .list().stream().collect(Collectors.toMap(s -> s.getAssigment().getId(), s -> s));
+                .fetchPlan(b -> b.addFetchPlan("_base").add("assignment", "_instance_name"))
+                .list().stream().collect(Collectors.toMap(s -> s.getAssignment().getId(), s -> s));
         LocalDateTime now = LocalDateTime.now();
         Map<UUID, List<AssignmentItem>> result = new LinkedHashMap<>();
         for (Assignment assignment : assignments) {
@@ -108,7 +108,7 @@ public class StudentSubmissionService {
             return Result.DEADLINE_PASSED;
         }
         Submission submission = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.student.id = :studentId and s.assigment.id = :assignmentId")
+                .query("select s from Submission s where s.student.id = :studentId and s.assignment.id = :assignmentId")
                 .parameter("studentId", student.getId()).parameter("assignmentId", assignmentId)
                 .lockMode(LockModeType.PESSIMISTIC_WRITE).optional().orElse(null);
         if (submission != null && submission.getStatus() != SubmissionStatus.RETURNED) {
@@ -117,7 +117,7 @@ public class StudentSubmissionService {
         if (submission == null) {
             submission = dataManager.create(Submission.class);
             submission.setStudent(student);
-            submission.setAssigment(assignment);
+            submission.setAssignment(assignment);
         }
         submission.setAnswer(answer.strip());
         submission.setSubmittedAt(now);

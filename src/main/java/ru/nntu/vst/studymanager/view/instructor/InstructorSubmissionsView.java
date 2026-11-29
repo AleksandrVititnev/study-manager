@@ -97,8 +97,8 @@ public class InstructorSubmissionsView extends StandardView implements BeforeEnt
         dialog.setMaxWidth("95vw");
         VerticalLayout content = new VerticalLayout();
         content.add(new Span(submission.getStudent().getDisplayName()),
-                new Span(submission.getAssigment().getTitle()),
-                new Span(messageBundle.formatMessage("maxScore", submission.getAssigment().getMaxScore().stripTrailingZeros().toPlainString())));
+                new Span(submission.getAssignment().getTitle()),
+                new Span(messageBundle.formatMessage("maxScore", submission.getAssignment().getMaxScore().stripTrailingZeros().toPlainString())));
         TextArea answer = new TextArea(messageBundle.getMessage("answer"));
         answer.setWidthFull();
         answer.setValue(submission.getAnswer());

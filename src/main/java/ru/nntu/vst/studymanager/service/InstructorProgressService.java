@@ -64,7 +64,7 @@ public class InstructorProgressService {
         }
 
         List<Submission> submissions = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.assigment.lesson.module.course.id = :courseId")
+                .query("select s from Submission s where s.assignment.lesson.module.course.id = :courseId")
                 .parameter("courseId", courseId)
                 .fetchPlan(b -> b.add("student", "_instance_name").add("status").add("score")).list();
         Map<UUID, Long> submitted = new HashMap<>();
