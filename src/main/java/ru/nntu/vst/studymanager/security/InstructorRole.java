@@ -14,8 +14,8 @@ import ru.nntu.vst.studymanager.entity.*;
 public interface InstructorRole {
     String CODE = "instructor-role";
 
-    @MenuPolicy(menuIds = {"Instructor.courses", "Instructor.submissions", "Assignment.list"})
-    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions", "Instructor.progress", "Course.detail", "CourseModule.detail", "Lesson.detail", "Lesson.list", "CourseModule.list", "Course.list", "CourseCategory.list", "Assignment.list", "Assignment.detail"})
+    @MenuPolicy(menuIds = {"Instructor.courses", "Instructor.submissions", "Assignment.list", "CourseCategory.list"})
+    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions", "Instructor.progress", "Course.detail", "CourseModule.detail", "Lesson.detail", "Lesson.list", "CourseModule.list", "Course.list", "CourseCategory.list", "CourseCategory.detail", "Assignment.list", "Assignment.detail"})
     void screens();
 
     @EntityPolicy(entityClass = Course.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})
@@ -23,8 +23,8 @@ public interface InstructorRole {
     @EntityAttributePolicy(entityClass = Course.class, attributes = {"title", "description", "category", "difficultyLevel", "status", "modules"}, action = EntityAttributePolicyAction.MODIFY)
     void course();
 
-    @EntityPolicy(entityClass = CourseCategory.class, actions = EntityPolicyAction.READ)
-    @EntityAttributePolicy(entityClass = CourseCategory.class, attributes = {"name", "description"}, action = EntityAttributePolicyAction.VIEW)
+    @EntityPolicy(entityClass = CourseCategory.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE})
+    @EntityAttributePolicy(entityClass = CourseCategory.class, attributes = {"name", "description"}, action = EntityAttributePolicyAction.MODIFY)
     void category();
 
     @EntityPolicy(entityClass = CourseModule.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE, EntityPolicyAction.DELETE})
