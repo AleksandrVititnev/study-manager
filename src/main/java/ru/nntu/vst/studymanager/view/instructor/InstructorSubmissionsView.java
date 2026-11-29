@@ -11,6 +11,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import io.jmix.core.security.CurrentAuthentication;
+import io.jmix.core.DataManager;
 import io.jmix.flowui.Notifications;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.model.CollectionLoader;
@@ -27,11 +28,13 @@ import java.util.UUID;
 @ViewDescriptor(path = "instructor-submissions-view.xml")
 public class InstructorSubmissionsView extends StandardView implements BeforeEnterObserver {
     @Autowired private CurrentAuthentication authentication;
+    @Autowired private DataManager dataManager;
     @Autowired private InstructorGradingService gradingService;
     @Autowired private Notifications notifications;
     @ViewComponent private MessageBundle messageBundle;
     @ViewComponent private CollectionLoader<Submission> submissionsDl;
     @ViewComponent private DataGrid<Submission> submissionsDataGrid;
+    @ViewComponent private Span courseScope;
     private UUID courseId;
 
     @Override
@@ -50,19 +53,31 @@ public class InstructorSubmissionsView extends StandardView implements BeforeEnt
     }
 
     private void reload() {
-        String query = "select s from Submission s where s.assigment.lesson.module.course.instructor.id = :instructorId";
-        if (courseId != null) query += " and s.assigment.lesson.module.course.id = :courseId";
-        submissionsDl.setQuery(query + " order by s.submittedAt desc");
-        submissionsDl.setParameter("instructorId", ((User) authentication.getUser()).getId());
-        if (courseId != null) submissionsDl.setParameter("courseId", courseId);
-        else submissionsDl.removeParameter("courseId");
+        UUID instructorId = ((User) authentication.getUser()).getId();
+        submissionsDl.setParameter("instructorId", instructorId);
+        submissionsDl.setParameter("allCourses", courseId == null);
+        submissionsDl.setParameter("courseId", courseId == null ? new UUID(0, 0) : courseId);
+        if (courseId == null) {
+            courseScope.setText(messageBundle.getMessage("allCourses"));
+        } else {
+            String title = dataManager.load(Course.class)
+                    .query("select c from Course c where c.id = :id and c.instructor.id = :instructorId")
+                    .parameter("id", courseId).parameter("instructorId", instructorId)
+                    .fetchPlan("_instance_name").optional().map(Course::getTitle)
+                    .orElse(messageBundle.getMessage("courseUnavailable"));
+            courseScope.setText(messageBundle.formatMessage("selectedCourse", title));
+        }
+        submissionsDl.setFirstResult(0);
         submissionsDl.load();
     }
 
     @Subscribe("allCoursesButton")
     public void onAllCourses(final ClickEvent<Button> event) {
-        courseId = null;
-        reload();
+        if (courseId != null) {
+            getUI().ifPresent(ui -> ui.navigate(InstructorSubmissionsView.class));
+        } else {
+            reload();
+        }
     }
 
     @Subscribe("reviewButton")

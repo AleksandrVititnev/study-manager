@@ -13,11 +13,19 @@
                 </property>
             </fetchPlan>
             <loader id="submissionsDl" readOnly="true">
-                <query><![CDATA[select s from Submission s where s.assigment.lesson.module.course.instructor.id = :instructorId order by s.submittedAt desc]]></query>
+                <query><![CDATA[select s from Submission s
+                    join s.assigment a
+                    join a.lesson l
+                    join l.module m
+                    join m.course c
+                    where c.instructor.id = :instructorId
+                      and (:allCourses = true or c.id = :courseId)
+                    order by s.submittedAt desc]]></query>
             </loader>
         </collection>
     </data>
     <layout>
+        <span id="courseScope"/>
         <genericFilter id="genericFilter" dataLoader="submissionsDl">
             <properties include="status|student|assigment|submittedAt"/>
         </genericFilter>
