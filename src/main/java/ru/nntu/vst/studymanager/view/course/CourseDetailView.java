@@ -1,6 +1,14 @@
 package ru.nntu.vst.studymanager.view.course;
 
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.IntegerField;
+import io.jmix.flowui.model.DataContext;
+import io.jmix.flowui.view.MessageBundle;
+import io.jmix.flowui.view.ViewControllerUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import ru.nntu.vst.studymanager.service.CourseCurriculumService;
 import io.jmix.flowui.view.Install;
 import io.jmix.flowui.view.ViewComponent;
 import io.jmix.flowui.model.CollectionPropertyContainer;
@@ -32,6 +40,66 @@ public class CourseDetailView extends StandardDetailView<Course> {
     public void onInitEntity(final InitEntityEvent<Course> event) {
         event.getEntity().setCreatedAt(LocalDateTime.now());
         event.getEntity().setStatus(CourseStatus.DRAFT);
+    }
+
+    @Autowired
+    private CourseCurriculumService curriculumService;
+
+    @ViewComponent
+    private MessageBundle messageBundle;
+
+    @Subscribe("generateCurriculumButton")
+    public void onGenerateCurriculum(final ClickEvent<Button> event) {
+        if (isReadOnly()) {
+            return;
+        }
+
+        Dialog dialog = new Dialog();
+        dialog.setHeaderTitle(messageBundle.getMessage("generateCurriculum"));
+        IntegerField moduleCount = countField("moduleCount", 3);
+        IntegerField lessonCount = countField("lessonCount", 4);
+        dialog.add(new VerticalLayout(moduleCount, lessonCount));
+
+        Button cancel = new Button(messageBundle.getMessage("cancelGeneration"),
+                click -> dialog.close());
+        Button generate = new Button(messageBundle.getMessage("generateAction"), click -> {
+            if (!validCount(moduleCount) || !validCount(lessonCount)) {
+                moduleCount.setInvalid(!validCount(moduleCount));
+                lessonCount.setInvalid(!validCount(lessonCount));
+                return;
+            }
+
+            int firstNumber = modulesDc.getItems().stream()
+                    .mapToInt(CourseModule::getOrderNumber).max().orElse(0) + 1;
+            DataContext context = ViewControllerUtils.getViewData(this).getDataContext();
+            List<CourseModule> generated = curriculumService.generate(
+                    getEditedEntity(), firstNumber, moduleCount.getValue(), lessonCount.getValue(),
+                    messageBundle.getMessage("generatedModule"),
+                    messageBundle.getMessage("generatedLesson"),
+                    messageBundle.getMessage("generatedModuleDescription"));
+            for (CourseModule module : generated) {
+                modulesDc.getMutableItems().add(context.merge(module));
+            }
+            dialog.close();
+        });
+        dialog.getFooter().add(cancel, generate);
+        dialog.open();
+    }
+
+    private IntegerField countField(String messageKey, int initialValue) {
+        IntegerField field = new IntegerField(messageBundle.getMessage(messageKey));
+        field.setMin(1);
+        field.setMax(CourseCurriculumService.MAX_COUNT);
+        field.setStepButtonsVisible(true);
+        field.setRequiredIndicatorVisible(true);
+        field.setErrorMessage(messageBundle.getMessage("invalidCurriculumCount"));
+        field.setValue(initialValue);
+        return field;
+    }
+
+    private boolean validCount(IntegerField field) {
+        Integer value = field.getValue();
+        return value != null && value >= 1 && value <= CourseCurriculumService.MAX_COUNT;
     }
 
     @ViewComponent

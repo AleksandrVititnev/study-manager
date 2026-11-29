@@ -65,6 +65,7 @@
             <button action="modulesDataGrid.createAction"/>
             <button action="modulesDataGrid.editAction"/>
             <button action="modulesDataGrid.removeAction"/>
+            <button id="generateCurriculumButton" text="msg://generateCurriculum" icon="PLUS"/>
             <button id="moveCourseModuleUp" text="msg://moveUp" icon="ARROW_UP"/>
             <button id="moveCourseModuleDown" text="msg://moveDown" icon="ARROW_DOWN"/>
         </hbox>
