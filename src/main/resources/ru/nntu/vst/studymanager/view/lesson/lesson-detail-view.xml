@@ -44,6 +44,7 @@
         <hbox>
             <button action="assignmentsDataGrid.createAction"/>
             <button action="assignmentsDataGrid.editAction"/>
+            <button id="removeCurriculumItemButton" text="msg://curriculumDeleteAction" icon="TRASH"/>
         </hbox>
         <dataGrid id="assignmentsDataGrid" dataContainer="assignmentsDc"
                   width="100%" minHeight="12em">

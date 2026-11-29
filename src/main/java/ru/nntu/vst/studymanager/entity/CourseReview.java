@@ -25,13 +25,13 @@ public class CourseReview {
     @Id
     private UUID id;
 
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @NotNull
     @JoinColumn(name = "STUDENT_ID", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User student;
 
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "COURSE_ID", nullable = false)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

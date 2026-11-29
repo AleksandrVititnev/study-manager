@@ -1,34 +1,211 @@
 # StudyManager
 
-This is a web application based on the [Jmix](https://www.jmix.io) framework.
+Учебное веб-приложение для управления онлайн-обучением на платформе Jmix. Проект реализует полный цикл работы с курсом: от формирования учебного плана преподавателем до завершения обучения студентом, проверки заданий и публикации отзыва.
 
-## Getting Started
+## Возможности
 
-The newly created project requires Java 21 and uses the embedded HSQL database.
+| Администратор | Преподаватель | Студент |
+| --- | --- | --- |
+| Управление пользователями и ролями | Создание и редактирование собственных курсов | Просмотр каталога опубликованных курсов |
+| CRUD-экраны предметной области | Генерация модулей и уроков, изменение их порядка | Запись на курс, отмена и возобновление записи |
+| Управление справочниками | Создание заданий и учётных записей студентов | Изучение материалов, отметка о прохождении уроков |
+| Просмотр записей, прогресса, ответов и отзывов | Проверка ответов, выставление баллов, возврат на доработку | Отправка и повторная отправка ответов после возврата |
+| Настройка доступа | Статистика успеваемости и отзывы о своих курсах | Личный кабинет, архив, отзывы и рейтинг |
 
-Use the following resources to learn more about Jmix:
-* [Jmix Documentation](https://docs.jmix.io)
-* [Online Demo Applications](https://www.jmix.io/live-demo)
-* [Jmix AI Assistant](https://ai-assistant.jmix.io) (also available in the **Jmix AI** tool window of IntelliJ IDEA)
+Интерфейс локализован на русском и английском языках.
 
-## Development
+## Технологический стек
 
-- [Setup](https://docs.jmix.io/jmix/setup.html) your development environment.
-- [Open](https://docs.jmix.io/jmix/studio/project.html#opening-existing-project) the project in the IDE.
-- If you want to use AI agents to develop the application, check out the [Jmix AI Agent Guidelines](https://github.com/jmix-framework/jmix-agent-guidelines) repository.
+- Java 21 — исходное требование проекта; локальные проверки разработки также выполнялись на Java 25.
+- Jmix 3.0.3, Spring Boot, Vaadin Flow UI.
+- JPA / EclipseLink, HSQLDB, Liquibase.
+- Spring Security, ресурсные и Row-Level роли Jmix.
+- Gradle Wrapper 9.5.1.
+- JUnit 5, Mockito, Jmix Flow UI Test Assist.
 
-## Running
+Версии управляемых зависимостей определяются BOM Jmix в [build.gradle](build.gradle).
 
-To start the application, use the **StudyManager Jmix Application** run configuration in your IDE, or run the following command in the project root directory:
+## Быстрый старт
+
+Необходимы JDK, Git и доступ к Maven Central и репозиторию Jmix для первой сборки. Отдельный сервер базы данных не требуется.
 
 ```bash
-./gradlew bootRun
+git clone https://github.com/AleksandrVititnev/study-manager.git
+cd study-manager
 ```
 
-The application will be available at <http://localhost:8080>.
+Репозиторий требует предоставленного доступа, если он закрыт. Запуск из корня проекта:
 
-The default user credentials are:
-* Login: `admin`
-* Password: `admin`
+| Windows (PowerShell) | Linux / macOS |
+| --- | --- |
+| `.\gradlew.bat bootRun` | `./gradlew bootRun` |
 
-**WARNING**: Change admin password and remove `ui.login.defaultUsername` and `ui.login.defaultPassword` application properties when deploying the application to production.
+Откройте **[http://localhost:25565](http://localhost:25565)**. Порт задаётся параметром `server.port` в [application.properties](src/main/resources/application.properties).
+
+При первом запуске Liquibase создаёт схему и начальную учётную запись администратора. Для новой локальной БД логин и пароль — `admin` / `admin`. Если пароль уже изменён, используйте актуальный пароль.
+
+> Начальные учётные данные предназначены только для локальной разработки. Перед размещением приложения в доступной извне среде измените пароль администратора, удалите `ui.login.defaultUsername` и `ui.login.defaultPassword`, настройте безопасное хранение секретов и ограничьте доступ к БД. Текущая конфигурация не является готовой производственной конфигурацией.
+
+Рабочая БД хранится в `.jmix/hsqldb/studymanager`. Каталог `.jmix` исключён из Git. Не удаляйте его без резервной копии, если требуется сохранить данные.
+
+## Архитектура
+
+Приложение представляет собой модульный по слоям монолит. Экранные контроллеры Jmix работают с контейнерами данных и сервисами предметной области, а сохранение сущностей выполняется через DataManager и EclipseLink.
+
+```mermaid
+flowchart TD
+    UI["Flow UI: XML + Java"] --> S["Сервисы предметной области"]
+    UI --> DM["Jmix DataManager / DataContext"]
+    S --> UDM["UnconstrainedDataManager"]
+    AUTH["Spring Security / Jmix Security"] --> UI
+    AUTH --> S
+    AUTH --> DM
+    DM --> ORM["JPA / EclipseLink"]
+    UDM --> ORM
+    ORM --> DB[("HSQLDB")]
+    L["Liquibase"] --> DB
+```
+
+Сервисы с UnconstrainedDataManager явно проверяют роль и принадлежность данных текущему пользователю; этот механизм не заменяет Row-Level политики для обычных CRUD-операций.
+
+```text
+src/
+  main/
+    java/ru/nntu/vst/studymanager/
+      entity/       # сущности и перечисления
+      security/     # авторизация, роли и ограничения
+      service/      # бизнес-операции и аналитика
+      view/         # CRUD, кабинеты, диалоги
+    resources/
+      application.properties
+      ru/nntu/vst/studymanager/
+        view/       # XML-дескрипторы
+        liquibase/  # миграции схемы
+        menu.xml
+  test/
+    java/ru/nntu/vst/studymanager/
+      security/
+      service/
+      instructor/
+      student/
+      user/
+      test_support/
+    resources/application-test.properties
+```
+
+## Модель данных
+
+Студент и преподаватель представлены единой сущностью `User`, а их функции определяются ролями. Учебный план образован композициями курса, модулей, уроков и заданий.
+
+```mermaid
+erDiagram
+    USER ||--o{ COURSE : teaches
+    COURSE_CATEGORY ||--o{ COURSE : categorizes
+    COURSE ||--o{ COURSE_MODULE : contains
+    COURSE_MODULE ||--o{ LESSON : contains
+    LESSON ||--o{ ASSIGNMENT : contains
+    USER ||--o{ ENROLLMENT : enrolls
+    COURSE ||--o{ ENROLLMENT : receives
+    USER ||--o{ PROGRESS : tracks
+    LESSON ||--o{ PROGRESS : records
+    USER ||--o{ SUBMISSION : submits
+    ASSIGNMENT ||--o{ SUBMISSION : receives
+    USER o|--o{ SUBMISSION : grades
+    USER ||--o{ COURSE_REVIEW : writes
+    COURSE ||--o{ COURSE_REVIEW : receives
+```
+
+| Java-сущность | Назначение |
+| --- | --- |
+| User | Учётная запись пользователя |
+| CourseCategory | Категория курса |
+| Course | Курс, сложность, статус, преподаватель |
+| CourseModule | Упорядоченный модуль курса |
+| Lesson | Урок, материалы и ссылка на видео |
+| Assignment | Задание, срок сдачи, максимальный балл |
+| Enrollment | Запись студента на курс |
+| Progress | Отметка о завершении урока |
+| Submission | Ответ, статус проверки, балл и комментарий |
+| CourseReview | Отзыв и оценка курса от 1 до 5 |
+
+Уникальные пары: студент–курс для Enrollment и CourseReview, студент–урок для Progress, студент–задание для Submission. Ссылочные ограничения и миграции Liquibase защищают связанную учебную историю.
+
+### Жизненный цикл
+
+- Курс: `DRAFT`, `PUBLISHED`, `ARCHIVED`. Запись доступна только на опубликованный курс.
+- Запись: `ACTIVE` → `COMPLETED` или `CANCELLED`. Отменённую запись можно восстановить для опубликованного курса.
+- Ответ: `SUBMITTED` → `GRADED` или `RETURNED` → `SUBMITTED`. Для возврата обязателен комментарий; оценка должна быть от нуля до максимума задания.
+
+Завершение курса требует хотя бы одного урока, прохождения всех уроков и проверки всех заданий с выставленными баллами. Завершение выполняется отдельным действием студента. Отзывы доступны после завершения; повторное сохранение обновляет существующий отзыв. Средний рейтинг рассчитывается по оценкам отзывов, а не хранится отдельным полем курса.
+
+## Ролевая модель
+
+| Профиль | Ресурсные роли | Row-Level роль |
+| --- | --- | --- |
+| Администратор | system-full-access | — |
+| Преподаватель | instructor-role, ui-minimal | instructor-own-data |
+| Студент | student-role, ui-minimal | student-own-data |
+
+Администратор создаёт пользователя через список пользователей и назначает ему профиль кнопкой назначения студента или преподавателя. Преподаватель может создать студента через отдельный экран; необходимые роли назначаются автоматически, пароль кодируется, при первом входе требуется его сменить.
+
+Репозиторий пользователей отклоняет неполный, смешанный или расширенный учебный профиль, не выдавая полномочия. Для применения изменённых ролей требуется повторный вход. Административный профиль без учебных ролей сохраняет полный доступ.
+
+Преподаватель работает со своими курсами, заданиями и ответами; студент — с опубликованным каталогом и собственными записями. Удаление сохранённых элементов преподавателем допускается только для безопасного черновика без записей и учебной истории. После появления завершённой записи запрещено добавлять новые модули, уроки и задания. Нельзя уменьшить максимальный балл ниже уже выставленной оценки. Эти ограничения преподавателя не равнозначны ограничениям полного административного доступа.
+
+## Демонстрационный сценарий
+
+1. Войти администратором, создать преподавателя и назначить учебный профиль.
+2. Войти преподавателем, создать категорию и курс. В редакторе сгенерировать учебный план, изменить порядок модулей, заполнить уроки и добавить задания.
+3. Сохранить курс со статусом PUBLISHED. Создать студента через кабинет преподавателя.
+4. Войти студентом, сменить временный пароль, записаться на курс, пройти уроки и отправить ответы.
+5. Войти преподавателем, открыть ответы, вернуть один ответ с замечаниями либо выставить оценку. Посмотреть успеваемость студентов.
+6. Войти студентом, при необходимости исправить возвращённый ответ. После проверки всех заданий завершить курс, открыть архив и оставить отзыв.
+7. Проверить обновлённый рейтинг и отзывы в кабинете преподавателя.
+
+## Тестирование
+
+Тесты используют отдельный профиль `test` и отдельную файловую HSQLDB: `.jmix/hsqldb/studymanager_test`. Не меняйте её адрес на адрес рабочей базы.
+
+| Задача Gradle | Назначение | Число тестов на момент составления README |
+| --- | --- | ---: |
+| unitTest | Проверки CurrentStudyUser с Mockito | 6 |
+| integrationTest | Сервисы, БД, пользователи, реальные ролевые ограничения | 19 |
+| uiTest | Серверные UI-тесты Jmix/Vaadin с реальными профилями | 11 |
+| test | Все перечисленные тесты | 36 |
+
+Windows:
+
+```powershell
+.\gradlew.bat test
+.\gradlew.bat unitTest integrationTest uiTest
+.\gradlew.bat uiTest --tests "*StudentLearningUiTest"
+.\gradlew.bat build
+```
+
+Linux / macOS:
+
+```bash
+./gradlew test
+./gradlew unitTest integrationTest uiTest
+./gradlew uiTest --tests '*StudentLearningUiTest'
+./gradlew build
+```
+
+Задача `test` уже включает все группы, поэтому для обычной проверки достаточно одного её запуска. Отдельные задачи удобны при отладке. HTML-отчёты находятся в `build/reports/tests/<имя задачи>/index.html`.
+
+Покрыты: авторизация, назначение ролей, запись на курс, прохождение уроков, валидация и проверка заданий, завершение обучения, отзывы, генерация и переупорядочивание учебного плана, каскадное удаление и защита учебной истории. UI-тесты работают на серверных компонентах Jmix, не являются браузерными E2E-тестами. Mockito подключён к тестовым JVM как Java Agent. Тесты с общей БД не следует запускать параллельно из независимых процессов.
+
+## Ограничения и дальнейшее развитие
+
+- Нет версионирования учебного плана: для новых обязательных материалов после завершения обучения потребуется отдельная версия курса.
+- Административные операции с полным доступом требуют осознанного использования.
+- Одновременное изменение учебного плана и завершение курса, а также одновременное изменение максимального балла и оценивание не покрыты отдельными конкурентными тестами.
+- Видеоматериалы представлены ссылками, ответы студентов — текстом.
+- Возможны предупреждения Gradle/Jmix и сторонних библиотек на новых JDK. Они не подавляются искусственно.
+
+## Полезные ссылки
+
+- [Документация Jmix](https://docs.jmix.io/)
+- [Vaadin Flow](https://vaadin.com/docs/latest/flow)
+- [Gradle](https://docs.gradle.org/)
+- [Liquibase](https://docs.liquibase.com/)

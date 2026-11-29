@@ -1,12 +1,10 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
-import org.springframework.security.access.AccessDeniedException;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.InstructorRole;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -20,23 +18,20 @@ public class InstructorDashboardService {
                             long reviewCount, BigDecimal rating) {}
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public InstructorDashboardService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public InstructorDashboardService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     public boolean isInstructor() {
-        return authentication.getUser() instanceof User user && user.isEnabled()
-                && authentication.getAuthentication().getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE));
+        return currentUser.isInstructor();
     }
 
     @Transactional(readOnly = true)
     public Dashboard load() {
-        if (!isInstructor()) throw new AccessDeniedException("Instructor role required");
-        UUID instructorId = ((User) authentication.getUser()).getId();
+        UUID instructorId = currentUser.requireInstructor().getId();
         List<Course> courses = dataManager.load(Course.class)
                 .query("select c from Course c where c.instructor.id = :instructorId order by c.title, c.id")
                 .parameter("instructorId", instructorId).fetchPlan("_instance_name").list();
@@ -44,9 +39,9 @@ public class InstructorDashboardService {
         for (Course course : courses) counts.put(course.getId(), new Counts());
 
         var submissions = dataManager.loadValues(
-                "select s.assigment.lesson.module.course.id, s.status, count(s) from Submission s "
-                        + "where s.assigment.lesson.module.course.instructor.id = :instructorId "
-                        + "group by s.assigment.lesson.module.course.id, s.status")
+                "select s.assignment.lesson.module.course.id, s.status, count(s) from Submission s "
+                        + "where s.assignment.lesson.module.course.instructor.id = :instructorId "
+                        + "group by s.assignment.lesson.module.course.id, s.status")
                 .properties("courseId", "status", "amount")
                 .parameter("instructorId", instructorId).list();
         for (var row : submissions) {

@@ -1,12 +1,11 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.InstructorRole;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -27,20 +26,16 @@ public class InstructorProgressService {
     public record CourseReport(String title, List<StudentProgress> students) {}
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public InstructorProgressService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public InstructorProgressService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     @Transactional(readOnly = true)
     public CourseReport load(UUID courseId) {
-        if (!(authentication.getUser() instanceof User instructor) || !instructor.isEnabled()
-                || authentication.getAuthentication().getAuthorities().stream()
-                .noneMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE))) {
-            throw new AccessDeniedException("Instructor role required");
-        }
+        User instructor = currentUser.requireInstructor();
         Course course = dataManager.load(Course.class)
                 .query("select c from Course c where c.id = :courseId and c.instructor.id = :instructorId")
                 .parameter("courseId", courseId).parameter("instructorId", instructor.getId())
@@ -69,7 +64,7 @@ public class InstructorProgressService {
         }
 
         List<Submission> submissions = dataManager.load(Submission.class)
-                .query("select s from Submission s where s.assigment.lesson.module.course.id = :courseId")
+                .query("select s from Submission s where s.assignment.lesson.module.course.id = :courseId")
                 .parameter("courseId", courseId)
                 .fetchPlan(b -> b.add("student", "_instance_name").add("status").add("score")).list();
         Map<UUID, Long> submitted = new HashMap<>();

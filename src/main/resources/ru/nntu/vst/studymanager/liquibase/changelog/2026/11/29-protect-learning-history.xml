@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="protect-learning-history-20261129" author="study-manager">
+        <dropForeignKeyConstraint baseTableName="COURSE" constraintName="FK_COURSE_ON_CATEGORY"/>
+        <addForeignKeyConstraint baseTableName="COURSE" baseColumnNames="CATEGORY_ID"
+                                 constraintName="FK_COURSE_ON_CATEGORY" referencedTableName="COURSE_CATEGORY" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="COURSE" constraintName="FK_COURSE_ON_INSTRUCTOR"/>
+        <addForeignKeyConstraint baseTableName="COURSE" baseColumnNames="INSTRUCTOR_ID"
+                                 constraintName="FK_COURSE_ON_INSTRUCTOR" referencedTableName="USER_" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="ENROLLMENT" constraintName="FK_ENROLLMENT_ON_COURSE"/>
+        <addForeignKeyConstraint baseTableName="ENROLLMENT" baseColumnNames="COURSE_ID"
+                                 constraintName="FK_ENROLLMENT_ON_COURSE" referencedTableName="COURSE" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="ENROLLMENT" constraintName="FK_ENROLLMENT_ON_STUDENT"/>
+        <addForeignKeyConstraint baseTableName="ENROLLMENT" baseColumnNames="STUDENT_ID"
+                                 constraintName="FK_ENROLLMENT_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="PROGRESS" constraintName="FK_PROGRESS_ON_LESSON"/>
+        <addForeignKeyConstraint baseTableName="PROGRESS" baseColumnNames="LESSON_ID"
+                                 constraintName="FK_PROGRESS_ON_LESSON" referencedTableName="LESSON" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="PROGRESS" constraintName="FK_PROGRESS_ON_STUDENT"/>
+        <addForeignKeyConstraint baseTableName="PROGRESS" baseColumnNames="STUDENT_ID"
+                                 constraintName="FK_PROGRESS_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="SUBMISSION" constraintName="FK_SUBMISSION_ON_ASSIGMENT"/>
+        <addForeignKeyConstraint baseTableName="SUBMISSION" baseColumnNames="ASSIGMENT_ID"
+                                 constraintName="FK_SUBMISSION_ON_ASSIGMENT" referencedTableName="ASSIGNMENT" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="SUBMISSION" constraintName="FK_SUBMISSION_ON_STUDENT"/>
+        <addForeignKeyConstraint baseTableName="SUBMISSION" baseColumnNames="STUDENT_ID"
+                                 constraintName="FK_SUBMISSION_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="COURSE_REVIEW" constraintName="FK_COURSE_REVIEW_ON_COURSE"/>
+        <addForeignKeyConstraint baseTableName="COURSE_REVIEW" baseColumnNames="COURSE_ID"
+                                 constraintName="FK_COURSE_REVIEW_ON_COURSE" referencedTableName="COURSE" referencedColumnNames="ID"/>
+        <dropForeignKeyConstraint baseTableName="COURSE_REVIEW" constraintName="FK_COURSE_REVIEW_ON_STUDENT"/>
+        <addForeignKeyConstraint baseTableName="COURSE_REVIEW" baseColumnNames="STUDENT_ID"
+                                 constraintName="FK_COURSE_REVIEW_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="COURSE" constraintName="FK_COURSE_ON_CATEGORY"/>
+            <addForeignKeyConstraint baseTableName="COURSE" baseColumnNames="CATEGORY_ID"
+                                     constraintName="FK_COURSE_ON_CATEGORY" referencedTableName="COURSE_CATEGORY" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="COURSE" constraintName="FK_COURSE_ON_INSTRUCTOR"/>
+            <addForeignKeyConstraint baseTableName="COURSE" baseColumnNames="INSTRUCTOR_ID"
+                                     constraintName="FK_COURSE_ON_INSTRUCTOR" referencedTableName="USER_" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="ENROLLMENT" constraintName="FK_ENROLLMENT_ON_COURSE"/>
+            <addForeignKeyConstraint baseTableName="ENROLLMENT" baseColumnNames="COURSE_ID"
+                                     constraintName="FK_ENROLLMENT_ON_COURSE" referencedTableName="COURSE" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="ENROLLMENT" constraintName="FK_ENROLLMENT_ON_STUDENT"/>
+            <addForeignKeyConstraint baseTableName="ENROLLMENT" baseColumnNames="STUDENT_ID"
+                                     constraintName="FK_ENROLLMENT_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="PROGRESS" constraintName="FK_PROGRESS_ON_LESSON"/>
+            <addForeignKeyConstraint baseTableName="PROGRESS" baseColumnNames="LESSON_ID"
+                                     constraintName="FK_PROGRESS_ON_LESSON" referencedTableName="LESSON" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="PROGRESS" constraintName="FK_PROGRESS_ON_STUDENT"/>
+            <addForeignKeyConstraint baseTableName="PROGRESS" baseColumnNames="STUDENT_ID"
+                                     constraintName="FK_PROGRESS_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="SUBMISSION" constraintName="FK_SUBMISSION_ON_ASSIGMENT"/>
+            <addForeignKeyConstraint baseTableName="SUBMISSION" baseColumnNames="ASSIGMENT_ID"
+                                     constraintName="FK_SUBMISSION_ON_ASSIGMENT" referencedTableName="ASSIGNMENT" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="SUBMISSION" constraintName="FK_SUBMISSION_ON_STUDENT"/>
+            <addForeignKeyConstraint baseTableName="SUBMISSION" baseColumnNames="STUDENT_ID"
+                                     constraintName="FK_SUBMISSION_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="COURSE_REVIEW" constraintName="FK_COURSE_REVIEW_ON_COURSE"/>
+            <addForeignKeyConstraint baseTableName="COURSE_REVIEW" baseColumnNames="COURSE_ID"
+                                     constraintName="FK_COURSE_REVIEW_ON_COURSE" referencedTableName="COURSE" referencedColumnNames="ID" onDelete="CASCADE"/>
+            <dropForeignKeyConstraint baseTableName="COURSE_REVIEW" constraintName="FK_COURSE_REVIEW_ON_STUDENT"/>
+            <addForeignKeyConstraint baseTableName="COURSE_REVIEW" baseColumnNames="STUDENT_ID"
+                                     constraintName="FK_COURSE_REVIEW_ON_STUDENT" referencedTableName="USER_" referencedColumnNames="ID" onDelete="CASCADE"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -21,6 +21,16 @@ repositories {
     }
 }
 
+// Resolve the same Mockito version as the test runtime, without agent dependencies.
+configurations {
+    mockitoAgent {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+        shouldResolveConsistentlyWith(configurations.testRuntimeClasspath)
+    }
+}
+
 dependencies {
     implementation 'io.jmix.translations:jmix-translations-ru'
 
@@ -45,6 +55,7 @@ dependencies {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
     }
     testImplementation 'io.jmix.flowui:jmix-flowui-test-assist'
+    mockitoAgent 'org.mockito:mockito-core'
 }
 
 configurations.implementation {
@@ -53,9 +64,59 @@ configurations.implementation {
     exclude group: 'com.vaadin', module: 'copilot'
 }
 
+// Attach Mockito at JVM startup instead of dynamically attaching Byte Buddy.
+abstract class MockitoAgentArguments implements org.gradle.process.CommandLineArgumentProvider {
+    @org.gradle.api.tasks.Classpath
+    abstract org.gradle.api.file.ConfigurableFileCollection getAgentJar()
+
+    @Override
+    Iterable<String> asArguments() {
+        ["-javaagent:${agentJar.singleFile.absolutePath}"]
+    }
+}
+
+tasks.withType(Test).configureEach {
+    def agentArguments = objects.newInstance(MockitoAgentArguments)
+    agentArguments.agentJar.from(configurations.mockitoAgent)
+    jvmArgumentProviders.add(agentArguments)
+    // The DB-backed tests share a single file-based HSQLDB instance.
+    maxParallelForks = 1
+}
+
 test {
     useJUnitPlatform()
+    description = 'Runs all unit, integration and UI tests.'
 }
+
+// Run subsets of the existing test source set without duplicating compilation.
+// Keep separate reports and serialize DB-backed tasks when invoked together.
+def testGroups = [
+        unitTest       : ['Runs isolated unit tests.', '*CurrentStudyUserTest'],
+        integrationTest: ['Runs Jmix service and persistence integration tests.', '*StudyWorkflowTest', '*UserTest'],
+        uiTest         : ['Runs Jmix Flow UI integration tests.', '*UiTest']
+]
+
+testGroups.each { taskName, spec ->
+    tasks.register(taskName, Test) {
+        group = 'verification'
+        description = spec[0]
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        dependsOn tasks.named('testClasses')
+        useJUnitPlatform()
+        filter {
+            spec.drop(1).each { pattern -> includeTestsMatching(pattern) }
+        }
+    }
+}
+
+tasks.named('integrationTest') {
+    mustRunAfter tasks.named('test'), tasks.named('unitTest')
+}
+tasks.named('uiTest') {
+    mustRunAfter tasks.named('test'), tasks.named('unitTest'), tasks.named('integrationTest')
+}
+
 
 idea {
     module {

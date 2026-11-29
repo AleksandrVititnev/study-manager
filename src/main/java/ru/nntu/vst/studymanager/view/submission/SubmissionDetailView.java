@@ -62,7 +62,7 @@ public class SubmissionDetailView extends StandardDetailView<Submission> {
     public void onValidation(final ValidationEvent event) {
         Submission submission = getEditedEntity();
         BigDecimal score = submission.getScore();
-        Assignment assignment = submission.getAssigment();
+        Assignment assignment = submission.getAssignment();
 
         if (submission.getStatus() == SubmissionStatus.GRADED && score == null) {
             event.getErrors().add(messageBundle.getMessage("gradedScoreRequired"));

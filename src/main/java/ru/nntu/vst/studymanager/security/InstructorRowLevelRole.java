@@ -25,7 +25,7 @@ public interface InstructorRowLevelRole {
     @JpqlRowLevelPolicy(entityClass = Assignment.class, where = "{E}.lesson.module.course.instructor.id = :current_user_id")
     void assignment();
 
-    @JpqlRowLevelPolicy(entityClass = Submission.class, where = "{E}.assigment.lesson.module.course.instructor.id = :current_user_id")
+    @JpqlRowLevelPolicy(entityClass = Submission.class, where = "{E}.assignment.lesson.module.course.instructor.id = :current_user_id")
     void submission();
     @PredicateRowLevelPolicy(entityClass = Course.class, actions = {RowLevelPolicyAction.CREATE, RowLevelPolicyAction.UPDATE})
     default RowLevelBiPredicate<Course, ApplicationContext> writeCourse() {
@@ -47,4 +47,23 @@ public interface InstructorRowLevelRole {
         return (entity, context) -> context.getBean(InstructorContentGuard.class).canWrite(entity);
     }
 
+    @PredicateRowLevelPolicy(entityClass = CourseModule.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<CourseModule, ApplicationContext> deleteCourseModule() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = Lesson.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<Lesson, ApplicationContext> deleteLesson() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = Assignment.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<Assignment, ApplicationContext> deleteAssignment() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = CourseCategory.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<CourseCategory, ApplicationContext> deleteCategory() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
 }

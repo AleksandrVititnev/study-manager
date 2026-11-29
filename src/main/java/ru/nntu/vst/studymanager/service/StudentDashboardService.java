@@ -1,12 +1,10 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
-import org.springframework.security.access.AccessDeniedException;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.StudentRole;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -24,23 +22,20 @@ public class StudentDashboardService {
                             long pending, long graded, long returned) {}
 
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public StudentDashboardService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public StudentDashboardService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     public boolean isStudent() {
-        return authentication.getUser() instanceof User student && student.isEnabled()
-                && authentication.getAuthentication().getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_" + StudentRole.CODE));
+        return currentUser.isStudent();
     }
 
     @Transactional(readOnly = true)
     public Dashboard load() {
-        if (!isStudent()) throw new AccessDeniedException("Student role required");
-        UUID studentId = ((User) authentication.getUser()).getId();
+        UUID studentId = currentUser.requireStudent().getId();
         List<Enrollment> enrollments = dataManager.load(Enrollment.class)
                 .query("select e from Enrollment e where e.student.id = :studentId and e.status in ('ACTIVE', 'COMPLETED') order by e.enrolledAt desc")
                 .parameter("studentId", studentId)
@@ -72,9 +67,9 @@ public class StudentDashboardService {
             Counts c = counts.get(row.<UUID>getValue("courseId"));
             if (c != null) c.maximum = row.getValue("maximum");
         }
-        var submissions = dataManager.loadValues("select s.assigment.lesson.module.course.id, s.status, count(s), sum(s.score) "
-                        + "from Submission s where s.student.id = :studentId and s.assigment.lesson.module.course.id in :courseIds "
-                        + "group by s.assigment.lesson.module.course.id, s.status")
+        var submissions = dataManager.loadValues("select s.assignment.lesson.module.course.id, s.status, count(s), sum(s.score) "
+                        + "from Submission s where s.student.id = :studentId and s.assignment.lesson.module.course.id in :courseIds "
+                        + "group by s.assignment.lesson.module.course.id, s.status")
                 .properties("courseId", "status", "amount", "points").parameter("studentId", studentId)
                 .parameter("courseIds", courseIds).list();
         for (var row : submissions) {

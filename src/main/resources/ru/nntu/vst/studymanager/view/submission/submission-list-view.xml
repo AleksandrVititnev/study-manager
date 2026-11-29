@@ -8,7 +8,7 @@
                     class="ru.nntu.vst.studymanager.entity.Submission">
             <fetchPlan extends="_base">
                 <property name="student" fetchPlan="_instance_name"/>
-                <property name="assigment" fetchPlan="_instance_name"/>
+                <property name="assignment" fetchPlan="_instance_name"/>
                 <property name="gradedBy" fetchPlan="_instance_name"/>
             </fetchPlan>
             <loader id="submissionsDl" readOnly="true">
@@ -56,7 +56,7 @@
             </actions>
             <columns resizable="true">
                 <column property="student"/>
-                <column property="assigment"/>
+                <column property="assignment"/>
                 <column property="submittedAt"/>
                 <column property="status"/>
                 <column property="score"/>

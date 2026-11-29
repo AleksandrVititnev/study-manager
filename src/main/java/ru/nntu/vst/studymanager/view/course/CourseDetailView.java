@@ -1,16 +1,24 @@
 package ru.nntu.vst.studymanager.view.course;
 
 import com.vaadin.flow.router.Route;
+import io.jmix.core.SaveContext;
+import io.jmix.core.DataManager;
+import io.jmix.flowui.view.Target;
+import java.util.Set;
+import ru.nntu.vst.studymanager.view.common.CurriculumRemoval;
+import ru.nntu.vst.studymanager.service.InstructorContentGuard;
+import io.jmix.core.security.CurrentAuthentication;
+import io.jmix.flowui.Notifications;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
+import ru.nntu.vst.studymanager.security.InstructorRole;
+import ru.nntu.vst.studymanager.security.FullAccessRole;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import io.jmix.flowui.model.DataContext;
-import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.flowui.component.combobox.EntityComboBox;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import ru.nntu.vst.studymanager.entity.User;
-import ru.nntu.vst.studymanager.security.InstructorRole;
-import ru.nntu.vst.studymanager.security.FullAccessRole;
 import io.jmix.flowui.view.MessageBundle;
 import io.jmix.flowui.view.ViewControllerUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +61,8 @@ public class CourseDetailView extends StandardDetailView<Course> {
 
     @Autowired
     private CurrentAuthentication authentication;
+    @Autowired private io.jmix.core.EntityStates entityStates;
+    @Autowired private DataManager dataManager;
 
     @ViewComponent
     private EntityComboBox<User> instructorField;
@@ -87,9 +97,12 @@ public class CourseDetailView extends StandardDetailView<Course> {
         }
 
         Dialog dialog = new Dialog();
+        dialog.setId("curriculumGenerationDialog");
         dialog.setHeaderTitle(messageBundle.getMessage("generateCurriculum"));
         IntegerField moduleCount = countField("moduleCount", 3);
         IntegerField lessonCount = countField("lessonCount", 4);
+        moduleCount.setId("moduleCountField");
+        lessonCount.setId("lessonCountField");
         dialog.add(new VerticalLayout(moduleCount, lessonCount));
 
         Button cancel = new Button(messageBundle.getMessage("cancelGeneration"),
@@ -113,6 +126,7 @@ public class CourseDetailView extends StandardDetailView<Course> {
             }
             dialog.close();
         });
+        generate.setId("confirmGenerationButton");
         dialog.getFooter().add(cancel, generate);
         dialog.open();
     }
@@ -184,5 +198,42 @@ public class CourseDetailView extends StandardDetailView<Course> {
         for (int i = 0; i < items.size(); i++) {
             items.get(i).setOrderNumber(i + 1);
         }
+    }
+
+    @Autowired private InstructorContentGuard contentGuard;
+    @Autowired private Notifications notifications;
+
+    @Subscribe("removeCurriculumItemButton")
+    public void onRemoveCurriculumItem(final ClickEvent<Button> event) {
+        CourseModule selected = modulesDataGrid.getSingleSelectedItem();
+        if (selected == null || isReadOnly()) return;
+        var authorities = authentication.getAuthentication().getAuthorities();
+        boolean admin = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + FullAccessRole.CODE));
+        boolean instructor = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE));
+        if (!admin && (!instructor || (!entityStates.isNew(selected) && !contentGuard.canDelete(selected)))) {
+            notifications.create(messageBundle.getMessage("curriculumDeleteDenied")).show();
+            return;
+        }
+        ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setId("curriculumRemovalDialog");
+        dialog.setHeader(messageBundle.getMessage("curriculumDeleteTitle"));
+        dialog.setText(messageBundle.getMessage("curriculumDeleteConfirm"));
+        dialog.setCancelable(true);
+        dialog.setCancelText(messageBundle.getMessage("curriculumDeleteCancel"));
+        dialog.setConfirmText(messageBundle.getMessage("curriculumDeleteAction"));
+        dialog.addConfirmListener(e -> {
+            if (!admin && !entityStates.isNew(selected) && !contentGuard.canDelete(selected)) {
+                notifications.create(messageBundle.getMessage("curriculumDeleteDenied")).show();
+                return;
+            }
+            CurriculumRemoval.remove(ViewControllerUtils.getViewData(this).getDataContext(), selected);
+            modulesDc.getMutableItems().remove(selected);
+        });
+        dialog.open();
+    }
+
+    @Install(target = Target.DATA_CONTEXT, subject = "saveDelegate")
+    private Set<Object> saveCurriculum(final SaveContext saveContext) {
+        return CurriculumRemoval.save(dataManager, entityStates, saveContext);
     }
 }

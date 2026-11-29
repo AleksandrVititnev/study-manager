@@ -92,22 +92,26 @@ public class InstructorSubmissionsView extends StandardView implements BeforeEnt
             return;
         }
         Dialog dialog = new Dialog();
+        dialog.setId("submissionReviewDialog");
         dialog.setHeaderTitle(messageBundle.getMessage("reviewSubmission"));
         dialog.setWidth("650px");
         dialog.setMaxWidth("95vw");
         VerticalLayout content = new VerticalLayout();
         content.add(new Span(submission.getStudent().getDisplayName()),
-                new Span(submission.getAssigment().getTitle()),
-                new Span(messageBundle.formatMessage("maxScore", submission.getAssigment().getMaxScore().stripTrailingZeros().toPlainString())));
+                new Span(submission.getAssignment().getTitle()),
+                new Span(messageBundle.formatMessage("maxScore", submission.getAssignment().getMaxScore().stripTrailingZeros().toPlainString())));
         TextArea answer = new TextArea(messageBundle.getMessage("answer"));
+        answer.setId("reviewAnswerField");
         answer.setWidthFull();
         answer.setValue(submission.getAnswer());
         answer.setReadOnly(true);
         content.add(answer);
         BigDecimalField score = new BigDecimalField(messageBundle.getMessage("score"));
+        score.setId("reviewScoreField");
         score.setWidthFull();
         if (submission.getScore() != null) score.setValue(submission.getScore());
         TextArea feedback = new TextArea(messageBundle.getMessage("feedback"));
+        feedback.setId("reviewFeedbackField");
         feedback.setWidthFull();
         feedback.setValue(submission.getFeedback() == null ? "" : submission.getFeedback());
         boolean editable = submission.getStatus() == SubmissionStatus.SUBMITTED;
@@ -117,10 +121,13 @@ public class InstructorSubmissionsView extends StandardView implements BeforeEnt
         dialog.add(content);
         dialog.getFooter().add(new Button(messageBundle.getMessage("close"), e -> dialog.close()));
         if (editable) {
-            dialog.getFooter().add(new Button(messageBundle.getMessage("returnForRevision"), e ->
-                    review(submission, score, feedback, true, dialog)));
-            dialog.getFooter().add(new Button(messageBundle.getMessage("grade"), e ->
-                    review(submission, score, feedback, false, dialog)));
+            Button returnButton = new Button(messageBundle.getMessage("returnForRevision"), e ->
+                    review(submission, score, feedback, true, dialog));
+            returnButton.setId("returnSubmissionButton");
+            Button gradeButton = new Button(messageBundle.getMessage("grade"), e ->
+                    review(submission, score, feedback, false, dialog));
+            gradeButton.setId("gradeSubmissionButton");
+            dialog.getFooter().add(returnButton, gradeButton);
         }
         dialog.open();
     }

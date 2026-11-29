@@ -1,13 +1,12 @@
 package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
-import io.jmix.core.security.CurrentAuthentication;
+import ru.nntu.vst.studymanager.security.CurrentStudyUser;
 import jakarta.persistence.LockModeType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.StudentRole;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -19,21 +18,13 @@ public class StudentReviewService {
     public record Review(Integer rating, String text) {}
     public record Rating(BigDecimal average, long count) {}
     private final UnconstrainedDataManager dataManager;
-    private final CurrentAuthentication authentication;
+    private final CurrentStudyUser currentUser;
 
-    public StudentReviewService(UnconstrainedDataManager dataManager, CurrentAuthentication authentication) {
+    public StudentReviewService(UnconstrainedDataManager dataManager, CurrentStudyUser currentUser) {
         this.dataManager = dataManager;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
-    private User requireStudent() {
-        if (!(authentication.getUser() instanceof User student) || !student.isEnabled()
-                || authentication.getAuthentication().getAuthorities().stream()
-                .noneMatch(a -> a.getAuthority().equals("ROLE_" + StudentRole.CODE))) {
-            throw new AccessDeniedException("Student role required");
-        }
-        return student;
-    }
 
     private Enrollment requireCompleted(UUID enrollmentId, User student, boolean lock) {
         var loader = dataManager.load(Enrollment.class)
@@ -53,7 +44,7 @@ public class StudentReviewService {
 
     @Transactional(readOnly = true)
     public Review load(UUID enrollmentId) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireCompleted(enrollmentId, student, false);
         return findReview(student, enrollment.getCourse())
                 .map(r -> new Review(r.getRating(), r.getReviewText())).orElse(new Review(null, null));
@@ -61,7 +52,7 @@ public class StudentReviewService {
 
     @Transactional
     public void save(UUID enrollmentId, Integer rating, String text) {
-        User student = requireStudent();
+        User student = currentUser.requireStudent();
         Enrollment enrollment = requireCompleted(enrollmentId, student, true);
         if (rating == null || rating < 1 || rating > 5) throw new IllegalArgumentException("Rating must be 1 to 5");
         CourseReview review = findReview(student, enrollment.getCourse()).orElseGet(() -> {
@@ -78,7 +69,7 @@ public class StudentReviewService {
 
     @Transactional(readOnly = true)
     public Map<UUID, Rating> publishedRatings() {
-        requireStudent();
+        currentUser.requireStudent();
         var rows = dataManager.loadValues(
                 "select r.course.id, count(r), sum(r.rating) from CourseReview r "
                         + "where r.course.status = 'PUBLISHED' group by r.course.id")

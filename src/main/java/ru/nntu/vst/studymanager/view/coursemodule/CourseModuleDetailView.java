@@ -1,7 +1,18 @@
 package ru.nntu.vst.studymanager.view.coursemodule;
 
 import com.vaadin.flow.router.Route;
+import io.jmix.core.SaveContext;
+import io.jmix.flowui.view.Target;
+import java.util.Set;
+import ru.nntu.vst.studymanager.view.common.CurriculumRemoval;
+import ru.nntu.vst.studymanager.service.InstructorContentGuard;
+import io.jmix.core.security.CurrentAuthentication;
+import io.jmix.flowui.Notifications;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
+import ru.nntu.vst.studymanager.security.InstructorRole;
+import ru.nntu.vst.studymanager.security.FullAccessRole;
 import io.jmix.flowui.view.Install;
+import io.jmix.flowui.view.MessageBundle;
 import io.jmix.flowui.model.CollectionPropertyContainer;
 import io.jmix.flowui.component.grid.DataGrid;
 import com.vaadin.flow.component.ClickEvent;
@@ -32,6 +43,8 @@ import ru.nntu.vst.studymanager.view.main.MainView;
 @ViewDescriptor(path = "course-module-detail-view.xml")
 @EditedEntityContainer("courseModuleDc")
 public class CourseModuleDetailView extends StandardDetailView<CourseModule> {
+    @Autowired private CurrentAuthentication authentication;
+    @ViewComponent private MessageBundle messageBundle;
     @ViewComponent
     private EntityPicker<Course> courseField;
 
@@ -118,5 +131,41 @@ public class CourseModuleDetailView extends StandardDetailView<CourseModule> {
         for (int i = 0; i < items.size(); i++) {
             items.get(i).setOrderNumber(i + 1);
         }
+    }
+
+    @Autowired private InstructorContentGuard contentGuard;
+    @Autowired private Notifications notifications;
+
+    @Subscribe("removeCurriculumItemButton")
+    public void onRemoveCurriculumItem(final ClickEvent<Button> event) {
+        Lesson selected = lessonsDataGrid.getSingleSelectedItem();
+        if (selected == null || isReadOnly()) return;
+        var authorities = authentication.getAuthentication().getAuthorities();
+        boolean admin = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + FullAccessRole.CODE));
+        boolean instructor = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + InstructorRole.CODE));
+        if (!admin && (!instructor || (!entityStates.isNew(selected) && !contentGuard.canDelete(selected)))) {
+            notifications.create(messageBundle.getMessage("curriculumDeleteDenied")).show();
+            return;
+        }
+        ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setHeader(messageBundle.getMessage("curriculumDeleteTitle"));
+        dialog.setText(messageBundle.getMessage("curriculumDeleteConfirm"));
+        dialog.setCancelable(true);
+        dialog.setCancelText(messageBundle.getMessage("curriculumDeleteCancel"));
+        dialog.setConfirmText(messageBundle.getMessage("curriculumDeleteAction"));
+        dialog.addConfirmListener(e -> {
+            if (!admin && !entityStates.isNew(selected) && !contentGuard.canDelete(selected)) {
+                notifications.create(messageBundle.getMessage("curriculumDeleteDenied")).show();
+                return;
+            }
+            CurriculumRemoval.remove(ViewControllerUtils.getViewData(this).getDataContext(), selected);
+            lessonsDc.getMutableItems().remove(selected);
+        });
+        dialog.open();
+    }
+
+    @Install(target = Target.DATA_CONTEXT, subject = "saveDelegate")
+    private Set<Object> saveCurriculum(final SaveContext saveContext) {
+        return CurriculumRemoval.save(dataManager, entityStates, saveContext);
     }
 }
