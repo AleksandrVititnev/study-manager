@@ -19,9 +19,8 @@ public class CourseCategory {
     @Id
     private UUID id;
 
-    @Version
     @Column(name = "VERSION", nullable = false)
-    @NotNull
+    @Version
     private Integer version;
 
     @NotNull

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS"
+        logicalFilePath="ru/nntu/vst/studymanager/liquibase/changelog/2026/11/29-162224-059c5865.xml">
+    <changeSet id="1" author="StudyManager">
+        <modifyDataType columnName="DESCRIPTION" newDataType="CLOB" tableName="COURSE_CATEGORY"/>
+    </changeSet>
+    <changeSet id="2" author="StudyManager">
+        <addNotNullConstraint columnDataType="CLOB" columnName="DESCRIPTION" tableName="COURSE_CATEGORY"
+                              validate="true"/>
+    </changeSet>
+</databaseChangeLog>
