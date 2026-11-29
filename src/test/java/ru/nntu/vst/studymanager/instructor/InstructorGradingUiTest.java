@@ -78,7 +78,9 @@ class InstructorGradingUiTest {
         // Resubmission is performed by the actual student service under the student's roles.
         assertEquals(StudentSubmissionService.Result.SUBMITTED, authenticator.withUser(username,
                 () -> submissions.submit(enrollment.getId(), assignment.getId(), "Revised answer")));
-        assertEquals(SubmissionStatus.SUBMITTED, reload().getStatus());
+        Submission resubmitted = reload();
+        assertEquals(SubmissionStatus.SUBMITTED, resubmitted.getStatus());
+        assertEquals("Revised answer", resubmitted.getAnswer(), "Resubmitted answer must be persisted");
 
         Button refresh = UiTestUtils.getComponent(view, "allCoursesButton");
         refresh.click();
@@ -110,11 +112,21 @@ class InstructorGradingUiTest {
 
     private Dialog openReview(InstructorSubmissionsView view) {
         DataGrid<Submission> grid = UiTestUtils.getComponent(view, "submissionsDataGrid");
-        grid.select(grid.getItems().getItems().stream()
-                .filter(s -> s.getId().equals(submission.getId())).findFirst().orElseThrow());
+        Submission row = grid.getItems().getItems().stream()
+                .filter(s -> s.getId().equals(submission.getId())).findFirst().orElseThrow();
+        assertEquals(reload().getAnswer(), row.getAnswer(), "Submission grid must show the latest answer");
+        assertEquals(reload().getStatus(), row.getStatus(), "Submission grid must show the latest status");
+        grid.select(row);
         Button review = UiTestUtils.getComponent(view, "reviewButton");
         review.click();
-        return find(UI.getCurrent(), "submissionReviewDialog", Dialog.class);
+        // Closed native Vaadin dialogs can remain attached in the server-side test UI.
+        // Only the currently opened review dialog represents the new user action.
+        var opened = descendants(UI.getCurrent()).filter(Dialog.class::isInstance)
+                .map(Dialog.class::cast)
+                .filter(d -> d.getId().filter("submissionReviewDialog"::equals).isPresent())
+                .filter(Dialog::isOpened).toList();
+        assertEquals(1, opened.size(), "Exactly one review dialog must be open");
+        return opened.getFirst();
     }
 
     private Submission reload() {
