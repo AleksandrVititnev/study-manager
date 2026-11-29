@@ -34,13 +34,7 @@ git clone https://github.com/AleksandrVititnev/study-manager.git
 cd study-manager
 ```
 
-Репозиторий требует предоставленного доступа, если он закрыт. Для работы с основной веткой проекта:
-
-```bash
-git switch main
-```
-
-Запуск из корня проекта:
+Репозиторий требует предоставленного доступа, если он закрыт. Запуск из корня проекта:
 
 | Windows (PowerShell) | Linux / macOS |
 | --- | --- |
