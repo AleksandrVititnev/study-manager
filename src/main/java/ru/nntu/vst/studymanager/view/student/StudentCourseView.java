@@ -91,6 +91,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
         finishCourseButton.setVisible(!course.archived());
         curriculumBox.removeAll();
         assignmentsByLesson.clear();
+        assignmentsByLesson.putAll(submissionService.loadCourseAssignments(enrollmentId));
         for (ProgressService.ModuleItem module : course.modules()) {
             curriculumBox.add(new H3(module.number() + ". " + module.title()));
             for (ProgressService.LessonItem lesson : module.lessons()) {
@@ -99,8 +100,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                         click -> showLesson(lesson));
                 button.setWidthFull();
                 curriculumBox.add(button);
-                var assignments = submissionService.load(enrollmentId, lesson.id());
-                assignmentsByLesson.put(lesson.id(), assignments);
+                var assignments = assignmentsByLesson.getOrDefault(lesson.id(), List.of());
                 for (int i = 0; i < assignments.size(); i++) {
                     var assignment = assignments.get(i);
                     String marker = assignment.status() == null ? "○" : switch (assignment.status()) {

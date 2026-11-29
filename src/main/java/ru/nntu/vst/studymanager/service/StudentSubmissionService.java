@@ -12,6 +12,9 @@ import ru.nntu.vst.studymanager.security.StudentRole;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -51,16 +54,42 @@ public class StudentSubmissionService {
                 .fetchPlan(b -> b.addFetchPlan("_base").add("assigment", "_instance_name"))
                 .list().stream().collect(Collectors.toMap(s -> s.getAssigment().getId(), s -> s));
         LocalDateTime now = LocalDateTime.now();
-        return assignments.stream().map(a -> {
-            Submission s = submissions.get(a.getId());
-            boolean editable = enrollment.getStatus() == EnrollmentStatus.ACTIVE
-                    && (s == null || s.getStatus() == SubmissionStatus.RETURNED)
-                    && (a.getDeadline() == null || !now.isAfter(a.getDeadline()));
-            return new AssignmentItem(a.getId(), a.getTitle(), a.getDescription(), a.getDeadline(),
-                    a.getMaxScore(), s == null ? null : s.getAnswer(), s == null ? null : s.getStatus(),
-                    s == null ? null : s.getScore(), s == null ? null : s.getFeedback(),
-                    s == null ? null : s.getSubmittedAt(), editable);
-        }).toList();
+        return assignments.stream().map(a -> toItem(a, submissions.get(a.getId()), enrollment, now)).toList();
+    }
+
+    /** Loads all assignment summaries for one authorized enrollment in a constant number of queries. */
+    @Transactional(readOnly = true)
+    public Map<UUID, List<AssignmentItem>> loadCourseAssignments(UUID enrollmentId) {
+        User student = requireStudent();
+        Enrollment enrollment = requireEnrollment(enrollmentId, student, false);
+        UUID courseId = enrollment.getCourse().getId();
+        List<Assignment> assignments = dataManager.load(Assignment.class)
+                .query("select a from Assignment a where a.lesson.module.course.id = :courseId order by a.title, a.id")
+                .parameter("courseId", courseId)
+                .fetchPlan(b -> b.addFetchPlan("_base").add("lesson", "_instance_name")).list();
+        Map<UUID, Submission> submissions = dataManager.load(Submission.class)
+                .query("select s from Submission s where s.student.id = :studentId and s.assigment.lesson.module.course.id = :courseId")
+                .parameter("studentId", student.getId()).parameter("courseId", courseId)
+                .fetchPlan(b -> b.addFetchPlan("_base").add("assigment", "_instance_name"))
+                .list().stream().collect(Collectors.toMap(s -> s.getAssigment().getId(), s -> s));
+        LocalDateTime now = LocalDateTime.now();
+        Map<UUID, List<AssignmentItem>> result = new LinkedHashMap<>();
+        for (Assignment assignment : assignments) {
+            result.computeIfAbsent(assignment.getLesson().getId(), id -> new ArrayList<>())
+                    .add(toItem(assignment, submissions.get(assignment.getId()), enrollment, now));
+        }
+        result.replaceAll((id, items) -> List.copyOf(items));
+        return Collections.unmodifiableMap(result);
+    }
+
+    private AssignmentItem toItem(Assignment a, Submission s, Enrollment enrollment, LocalDateTime now) {
+        boolean editable = enrollment.getStatus() == EnrollmentStatus.ACTIVE
+                && (s == null || s.getStatus() == SubmissionStatus.RETURNED)
+                && (a.getDeadline() == null || !now.isAfter(a.getDeadline()));
+        return new AssignmentItem(a.getId(), a.getTitle(), a.getDescription(), a.getDeadline(),
+                a.getMaxScore(), s == null ? null : s.getAnswer(), s == null ? null : s.getStatus(),
+                s == null ? null : s.getScore(), s == null ? null : s.getFeedback(),
+                s == null ? null : s.getSubmittedAt(), editable);
     }
 
     @Transactional

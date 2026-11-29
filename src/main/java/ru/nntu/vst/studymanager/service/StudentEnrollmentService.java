@@ -2,6 +2,7 @@ package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
 import io.jmix.core.security.CurrentAuthentication;
+import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.AccessDeniedException;
@@ -29,6 +30,9 @@ public class StudentEnrollmentService {
     @Transactional
     public Result enroll(UUID courseId) {
         User student = requireStudent();
+        // Serialize enrollment creation for the same student, including when no enrollment exists yet.
+        dataManager.load(User.class).id(student.getId())
+                .fetchPlan("_instance_name").lockMode(LockModeType.PESSIMISTIC_WRITE).one();
         Course course = dataManager.load(Course.class).id(courseId).optional().orElse(null);
         if (course == null || course.getStatus() != CourseStatus.PUBLISHED) {
             return Result.UNAVAILABLE;
@@ -37,7 +41,7 @@ public class StudentEnrollmentService {
                 .query("select e from Enrollment e where e.student.id = :studentId and e.course.id = :courseId")
                 .parameter("studentId", student.getId())
                 .parameter("courseId", courseId)
-                .optional().orElse(null);
+                .lockMode(LockModeType.PESSIMISTIC_WRITE).optional().orElse(null);
         if (enrollment != null && enrollment.getStatus() != EnrollmentStatus.CANCELLED) {
             return Result.ALREADY_ENROLLED;
         }
@@ -60,7 +64,7 @@ public class StudentEnrollmentService {
                 .query("select e from Enrollment e where e.id = :id and e.student.id = :studentId")
                 .parameter("id", enrollmentId)
                 .parameter("studentId", student.getId())
-                .optional().orElse(null);
+                .lockMode(LockModeType.PESSIMISTIC_WRITE).optional().orElse(null);
         if (enrollment == null || enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
             return CancelResult.NOT_ACTIVE;
         }
