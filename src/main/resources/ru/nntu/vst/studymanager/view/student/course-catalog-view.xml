@@ -7,13 +7,17 @@
                 <property name="instructor" fetchPlan="_instance_name"/>
             </fetchPlan>
             <loader id="coursesDl" readOnly="true">
-                <query><![CDATA[select e from Course e where e.status = 'PUBLISHED' order by e.title]]></query>
+                <query><![CDATA[select e from Course e
+                    where e.status = 'PUBLISHED'
+                      and not exists (
+                          select en.id from Enrollment en
+                          where en.course.id = e.id
+                            and en.student.id = :studentId
+                      )
+                    order by e.title]]></query>
             </loader>
         </collection>
     </data>
-    <facets>
-        <dataLoadCoordinator auto="true"/>
-    </facets>
     <layout>
         <genericFilter id="genericFilter" dataLoader="coursesDl">
             <properties include="title|difficultyLevel|category"/>
