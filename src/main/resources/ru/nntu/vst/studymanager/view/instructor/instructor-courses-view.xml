@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view xmlns="http://jmix.io/schema/flowui/view" title="msg://instructorCoursesTitle">
+    <data>
+        <collection id="coursesDc" class="ru.nntu.vst.studymanager.entity.Course">
+            <fetchPlan extends="_base">
+                <property name="category" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="coursesDl" readOnly="true">
+                <query><![CDATA[select c from Course c where c.instructor.id = :instructorId order by c.title]]></query>
+            </loader>
+        </collection>
+    </data>
+    <layout>
+        <hbox>
+            <button id="openSubmissionsButton" text="msg://openSubmissions"/>
+            <simplePagination id="pagination" dataLoader="coursesDl"/>
+        </hbox>
+        <dataGrid id="coursesDataGrid" dataContainer="coursesDc" width="100%" minHeight="20em">
+            <columns resizable="true">
+                <column property="title"/>
+                <column property="category"/>
+                <column property="difficultyLevel"/>
+                <column property="status"/>
+                <column property="createdAt"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

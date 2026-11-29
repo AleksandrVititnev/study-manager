@@ -1,8 +1,48 @@
 package ru.nntu.vst.studymanager.security;
 
+import io.jmix.security.model.SecurityScope;
+import io.jmix.security.model.EntityPolicyAction;
+import io.jmix.security.model.EntityAttributePolicyAction;
 import io.jmix.security.role.annotation.ResourceRole;
+import io.jmix.security.role.annotation.EntityPolicy;
+import io.jmix.security.role.annotation.EntityAttributePolicy;
+import io.jmix.securityflowui.role.annotation.MenuPolicy;
+import io.jmix.securityflowui.role.annotation.ViewPolicy;
+import ru.nntu.vst.studymanager.entity.*;
 
-@ResourceRole(name = "InstructorRole", code = InstructorRole.CODE)
+@ResourceRole(name = "InstructorRole", code = InstructorRole.CODE, scope = SecurityScope.UI)
 public interface InstructorRole {
     String CODE = "instructor-role";
+
+    @MenuPolicy(menuIds = {"Instructor.courses", "Instructor.submissions"})
+    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions"})
+    void screens();
+
+    @EntityPolicy(entityClass = Course.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = Course.class, attributes = {"title", "category", "difficultyLevel", "status", "createdAt", "instructor"}, action = EntityAttributePolicyAction.VIEW)
+    void course();
+
+    @EntityPolicy(entityClass = CourseCategory.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = CourseCategory.class, attributes = {"name"}, action = EntityAttributePolicyAction.VIEW)
+    void category();
+
+    @EntityPolicy(entityClass = CourseModule.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = CourseModule.class, attributes = {"title", "course"}, action = EntityAttributePolicyAction.VIEW)
+    void module();
+
+    @EntityPolicy(entityClass = Lesson.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = Lesson.class, attributes = {"title", "module"}, action = EntityAttributePolicyAction.VIEW)
+    void lesson();
+
+    @EntityPolicy(entityClass = Assignment.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline"}, action = EntityAttributePolicyAction.VIEW)
+    void assignment();
+
+    @EntityPolicy(entityClass = User.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = User.class, attributes = {"firstName", "lastName", "username", "displayName"}, action = EntityAttributePolicyAction.VIEW)
+    void user();
+
+    @EntityPolicy(entityClass = Submission.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = Submission.class, attributes = {"student", "assigment", "answer", "status", "score", "submittedAt", "gradedAt", "feedback", "gradedBy"}, action = EntityAttributePolicyAction.VIEW)
+    void submission();
 }
