@@ -1,7 +1,11 @@
 package ru.nntu.vst.studymanager.security;
 
-import io.jmix.security.model.*;
-import io.jmix.security.role.annotation.*;
+import io.jmix.security.model.SecurityScope;
+import io.jmix.security.model.EntityPolicyAction;
+import io.jmix.security.model.EntityAttributePolicyAction;
+import io.jmix.security.role.annotation.ResourceRole;
+import io.jmix.security.role.annotation.EntityPolicy;
+import io.jmix.security.role.annotation.EntityAttributePolicy;
 import io.jmix.securityflowui.role.annotation.MenuPolicy;
 import io.jmix.securityflowui.role.annotation.ViewPolicy;
 import ru.nntu.vst.studymanager.entity.*;
