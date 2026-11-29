@@ -2,7 +2,9 @@ package ru.nntu.vst.studymanager.service;
 
 import io.jmix.core.UnconstrainedDataManager;
 import ru.nntu.vst.studymanager.entity.*;
-import ru.nntu.vst.studymanager.security.CurrentStudyUser;
+import io.jmix.core.security.SystemAuthenticator;
+import io.jmix.core.DataManager;
+import ru.nntu.vst.studymanager.security.*;
 import ru.nntu.vst.studymanager.test_support.AuthenticatedAsAdmin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -19,12 +20,10 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
 
 /**
  * Service integration tests against the test HSQLDB, with actual JPQL,
- * transactions and persistence. The authenticated application user is mocked;
- * resource/row-level role enforcement is covered separately.
+ * transactions, persistence and actual Jmix role assignments.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -38,7 +37,10 @@ class StudyWorkflowTest {
     @Autowired ProgressService progress;
     @Autowired StudentReviewService reviews;
     @Autowired CourseReviewReadService reviewReader;
-    @MockitoBean CurrentStudyUser currentUser;
+    @Autowired SystemAuthenticator authenticator;
+    @Autowired StudyAccountService accounts;
+    @Autowired DataManager constrainedDataManager;
+    private User otherInstructor;
 
     private User student;
     private User instructor;
@@ -52,10 +54,11 @@ class StudyWorkflowTest {
         student = createUser("student");
         instructor = createUser("instructor");
         otherStudent = createUser("other");
-        when(currentUser.requireStudent()).thenReturn(student);
-        when(currentUser.requireInstructor()).thenReturn(instructor);
-        when(currentUser.requireActiveUser()).thenReturn(student);
-        when(currentUser.isStudent()).thenReturn(true);
+        otherInstructor = createUser("other-instructor");
+        assertEquals(StudyAccountService.Result.SAVED, accounts.assignProfile(student.getId(), StudyAccountService.Profile.STUDENT));
+        assertEquals(StudyAccountService.Result.SAVED, accounts.assignProfile(otherStudent.getId(), StudyAccountService.Profile.STUDENT));
+        assertEquals(StudyAccountService.Result.SAVED, accounts.assignProfile(instructor.getId(), StudyAccountService.Profile.INSTRUCTOR));
+        assertEquals(StudyAccountService.Result.SAVED, accounts.assignProfile(otherInstructor.getId(), StudyAccountService.Profile.INSTRUCTOR));
 
         CourseCategory category = dataManager.create(CourseCategory.class);
         category.setName("Test " + UUID.randomUUID());
@@ -100,7 +103,7 @@ class StudyWorkflowTest {
     }
 
     private Enrollment enrollment() {
-        assertEquals(StudentEnrollmentService.Result.ENROLLED, enrollments.enroll(course.getId()));
+        assertEquals(StudentEnrollmentService.Result.ENROLLED, asStudent(() -> enrollments.enroll(course.getId())));
         return loadEnrollment();
     }
 
@@ -119,11 +122,11 @@ class StudyWorkflowTest {
     @Test
     void enrollmentIsUniqueAndCancelledEnrollmentCanBeReactivated() {
         Enrollment first = enrollment();
-        assertEquals(StudentEnrollmentService.Result.ALREADY_ENROLLED, enrollments.enroll(course.getId()));
-        assertEquals(StudentEnrollmentService.CancelResult.CANCELLED, enrollments.cancel(first.getId()));
+        assertEquals(StudentEnrollmentService.Result.ALREADY_ENROLLED, asStudent(() -> enrollments.enroll(course.getId())));
+        assertEquals(StudentEnrollmentService.CancelResult.CANCELLED, asStudent(() -> enrollments.cancel(first.getId())));
         assertEquals(EnrollmentStatus.CANCELLED, loadEnrollment().getStatus());
-        assertEquals(StudentEnrollmentService.CancelResult.NOT_ACTIVE, enrollments.cancel(first.getId()));
-        assertEquals(StudentEnrollmentService.Result.ENROLLED, enrollments.enroll(course.getId()));
+        assertEquals(StudentEnrollmentService.CancelResult.NOT_ACTIVE, asStudent(() -> enrollments.cancel(first.getId())));
+        assertEquals(StudentEnrollmentService.Result.ENROLLED, asStudent(() -> enrollments.enroll(course.getId())));
         Enrollment restored = loadEnrollment();
         assertEquals(first.getId(), restored.getId());
         assertEquals(EnrollmentStatus.ACTIVE, restored.getStatus());
@@ -134,40 +137,40 @@ class StudyWorkflowTest {
     void draftCourseCannotBeEnrolled() {
         course.setStatus(CourseStatus.DRAFT);
         dataManager.save(course);
-        assertEquals(StudentEnrollmentService.Result.UNAVAILABLE, enrollments.enroll(course.getId()));
+        assertEquals(StudentEnrollmentService.Result.UNAVAILABLE, asStudent(() -> enrollments.enroll(course.getId())));
     }
 
     @Test
     void blankAndLateAnswersAreRejected() {
         UUID id = enrollment().getId();
-        assertEquals(StudentSubmissionService.Result.EMPTY_ANSWER, submissions.submit(id, assignment.getId(), "  "));
+        assertEquals(StudentSubmissionService.Result.EMPTY_ANSWER, submit(id, "  "));
         assignment.setDeadline(LocalDateTime.now().minusDays(1));
         dataManager.save(assignment);
-        assertEquals(StudentSubmissionService.Result.DEADLINE_PASSED, submissions.submit(id, assignment.getId(), "Answer"));
+        assertEquals(StudentSubmissionService.Result.DEADLINE_PASSED, submit(id, "Answer"));
     }
 
     @Test
     void gradingValidatesScoreAndAllowsRevision() {
         UUID id = enrollment().getId();
-        assertEquals(StudentSubmissionService.Result.SUBMITTED, submissions.submit(id, assignment.getId(), "  First answer  "));
+        assertEquals(StudentSubmissionService.Result.SUBMITTED, submit(id, "  First answer  "));
         Submission first = loadSubmission();
         assertEquals("First answer", first.getAnswer());
-        assertEquals(StudentSubmissionService.Result.ALREADY_SUBMITTED, submissions.submit(id, assignment.getId(), "Duplicate"));
+        assertEquals(StudentSubmissionService.Result.ALREADY_SUBMITTED, submit(id, "Duplicate"));
         assertEquals(InstructorGradingService.Result.INVALID_SCORE,
-                grading.review(first.getId(), first.getVersion(), new BigDecimal("10.01"), null, false));
+                grade(first.getId(), first.getVersion(), new BigDecimal("10.01"), null, false));
         assertEquals(InstructorGradingService.Result.INVALID_SCORE,
-                grading.review(first.getId(), first.getVersion(), new BigDecimal("-1"), null, false));
+                grade(first.getId(), first.getVersion(), new BigDecimal("-1"), null, false));
         assertEquals(InstructorGradingService.Result.FEEDBACK_REQUIRED,
-                grading.review(first.getId(), first.getVersion(), null, " ", true));
+                grade(first.getId(), first.getVersion(), null, " ", true));
         assertEquals(InstructorGradingService.Result.SAVED,
-                grading.review(first.getId(), first.getVersion(), null, "Try again", true));
+                grade(first.getId(), first.getVersion(), null, "Try again", true));
         assertEquals(SubmissionStatus.RETURNED, loadSubmission().getStatus());
-        assertEquals(StudentSubmissionService.Result.SUBMITTED, submissions.submit(id, assignment.getId(), "Second answer"));
+        assertEquals(StudentSubmissionService.Result.SUBMITTED, submit(id, "Second answer"));
         Submission revised = loadSubmission();
         assertEquals(first.getId(), revised.getId());
         assertNull(revised.getFeedback());
         assertEquals(InstructorGradingService.Result.SAVED,
-                grading.review(revised.getId(), revised.getVersion(), BigDecimal.ZERO, "Checked", false));
+                grade(revised.getId(), revised.getVersion(), BigDecimal.ZERO, "Checked", false));
         Submission graded = loadSubmission();
         assertEquals(SubmissionStatus.GRADED, graded.getStatus());
         assertEquals(0, graded.getScore().compareTo(BigDecimal.ZERO));
@@ -177,24 +180,24 @@ class StudyWorkflowTest {
     @Test
     void completedCourseCanBeReviewedAndRatingIsUpdatedWithoutDuplicate() {
         UUID id = enrollment().getId();
-        progress.completeLesson(id, lesson.getId());
-        submissions.submit(id, assignment.getId(), "Answer");
+        asStudent(() -> progress.completeLesson(id, lesson.getId()));
+        submit(id, "Answer");
         Submission submitted = loadSubmission();
         assertEquals(InstructorGradingService.Result.SAVED,
-                grading.review(submitted.getId(), submitted.getVersion(), BigDecimal.TEN, null, false));
-        var completed = progress.completeCourse(id);
+                grade(submitted.getId(), submitted.getVersion(), BigDecimal.TEN, null, false));
+        var completed = asStudent(() -> progress.completeCourse(id));
         assertTrue(completed.archived());
         assertEquals(100, completed.percent());
         assertEquals(EnrollmentStatus.COMPLETED, loadEnrollment().getStatus());
         assertNotNull(loadEnrollment().getCompletedAt());
 
-        reviews.save(id, 5, " Excellent ");
-        assertEquals("Excellent", reviews.load(id).text());
-        reviews.save(id, 3, "Updated");
-        var rating = reviews.publishedRatings().get(course.getId());
+        asStudent(() -> { reviews.save(id, 5, " Excellent "); return null; });
+        assertEquals("Excellent", asStudent(() -> reviews.load(id)).text());
+        asStudent(() -> { reviews.save(id, 3, "Updated"); return null; });
+        var rating = asStudent(reviews::publishedRatings).get(course.getId());
         assertEquals(1L, rating.count());
         assertEquals(new BigDecimal("3.00"), rating.average());
-        var report = reviewReader.load(course.getId());
+        var report = asStudent(() -> reviewReader.load(course.getId()));
         assertEquals(1L, report.count());
         assertEquals(1L, report.distribution().get(3).longValue());
         assertEquals(new BigDecimal("3.00"), report.average());
@@ -203,38 +206,78 @@ class StudyWorkflowTest {
     @Test
     void unfinishedCourseCannotBeCompleted() {
         UUID id = enrollment().getId();
-        assertThrows(ProgressService.PendingLessonsException.class, () -> progress.completeCourse(id));
+        assertThrows(ProgressService.PendingLessonsException.class, () -> asStudent(() -> progress.completeCourse(id)));
     }
 
     @Test
     void ungradedAssignmentPreventsCompletion() {
         UUID id = enrollment().getId();
-        progress.completeLesson(id, lesson.getId());
-        var error = assertThrows(ProgressService.UngradedAssignmentsException.class, () -> progress.completeCourse(id));
+        asStudent(() -> progress.completeLesson(id, lesson.getId()));
+        var error = assertThrows(ProgressService.UngradedAssignmentsException.class, () -> asStudent(() -> progress.completeCourse(id)));
         assertEquals(java.util.List.of(assignment.getTitle()), error.getPendingTitles());
     }
 
     @Test
     void activeEnrollmentCannotBeReviewed() {
         UUID id = enrollment().getId();
-        assertThrows(AccessDeniedException.class, () -> reviews.save(id, 5, "Too soon"));
+        assertThrows(AccessDeniedException.class, () -> asStudent(() -> { reviews.save(id, 5, "Too soon"); return null; }));
     }
 
     @Test
     void anotherStudentCannotAccessEnrollment() {
         UUID id = enrollment().getId();
-        when(currentUser.requireStudent()).thenReturn(otherStudent);
-        assertEquals(StudentEnrollmentService.CancelResult.NOT_ACTIVE, enrollments.cancel(id));
-        assertThrows(AccessDeniedException.class, () -> progress.load(id));
+        assertEquals(StudentEnrollmentService.CancelResult.NOT_ACTIVE, authenticator.withUser(otherStudent.getUsername(), () -> enrollments.cancel(id)));
+        assertThrows(AccessDeniedException.class, () -> authenticator.withUser(otherStudent.getUsername(), () -> progress.load(id)));
     }
 
     @Test
     void anotherInstructorCannotGradeSubmission() {
         UUID id = enrollment().getId();
-        submissions.submit(id, assignment.getId(), "Answer");
+        submit(id, "Answer");
         Submission submitted = loadSubmission();
-        when(currentUser.requireInstructor()).thenReturn(otherStudent);
         assertThrows(AccessDeniedException.class,
-                () -> grading.review(submitted.getId(), submitted.getVersion(), BigDecimal.TEN, null, false));
+                () -> authenticator.withUser(otherInstructor.getUsername(), () -> grading.review(submitted.getId(), submitted.getVersion(), BigDecimal.TEN, null, false)));
+    }
+
+    private <T> T asStudent(java.util.function.Supplier<T> action) {
+        return authenticator.withUser(student.getUsername(), action::get);
+    }
+
+    private StudentSubmissionService.Result submit(UUID enrollmentId, String answer) {
+        return asStudent(() -> submissions.submit(enrollmentId, assignment.getId(), answer));
+    }
+
+    private InstructorGradingService.Result grade(UUID id, Integer version, BigDecimal score,
+                                                   String feedback, boolean returned) {
+        return authenticator.withUser(instructor.getUsername(),
+                () -> grading.review(id, version, score, feedback, returned));
+    }
+
+    @Test
+    void studentRowLevelPolicyHidesAnotherStudentsEnrollment() {
+        UUID id = enrollment().getId();
+        assertTrue(asStudent(() -> constrainedDataManager.load(Enrollment.class).id(id).optional().isPresent()));
+        assertTrue(authenticator.withUser(otherStudent.getUsername(),
+                () -> constrainedDataManager.load(Enrollment.class).id(id).optional().isEmpty()));
+    }
+
+    @Test
+    void instructorRowLevelPolicyHidesForeignCourse() {
+        assertTrue(authenticator.withUser(instructor.getUsername(),
+                () -> constrainedDataManager.load(Course.class).id(course.getId()).optional().isPresent()));
+        assertTrue(authenticator.withUser(otherInstructor.getUsername(),
+                () -> constrainedDataManager.load(Course.class).id(course.getId()).optional().isEmpty()));
+    }
+
+    @Test
+    void instructorCannotAssignRolesToExistingUser() {
+        assertThrows(AccessDeniedException.class, () -> authenticator.withUser(instructor.getUsername(),
+                () -> accounts.assignProfile(otherStudent.getId(), StudyAccountService.Profile.INSTRUCTOR)));
+    }
+
+    @Test
+    void studentCannotCreateAnotherStudent() {
+        assertThrows(AccessDeniedException.class, () -> asStudent(
+                () -> accounts.createStudent("test-" + UUID.randomUUID(), "Test", "", "temporary123")));
     }
 }

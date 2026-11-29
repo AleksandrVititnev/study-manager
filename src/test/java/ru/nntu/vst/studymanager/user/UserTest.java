@@ -38,7 +38,8 @@ public class UserTest {
     void test_saveAndLoad() {
         // Create and save a new User
         User user = dataManager.create(User.class);
-        user.setUsername("test-user-" + System.currentTimeMillis());
+        user.setUsername("test-user-" + java.util.UUID.randomUUID());
+        user.setFirstName("Test");
         user.setPassword(passwordEncoder.encode("test-passwd"));
         savedUser = dataManager.save(user);
 
@@ -49,6 +50,7 @@ public class UserTest {
         // Check the new user is available through UserRepository
         UserDetails userDetails = userRepository.loadUserByUsername(user.getUsername());
         assertThat(userDetails).isEqualTo(user);
+        assertThat(passwordEncoder.matches("test-passwd", loadedUser.getPassword())).isTrue();
     }
 
     @AfterEach
