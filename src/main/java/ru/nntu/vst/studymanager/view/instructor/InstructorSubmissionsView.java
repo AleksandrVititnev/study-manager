@@ -43,8 +43,12 @@ public class InstructorSubmissionsView extends StandardView implements BeforeEnt
         var values = event.getLocation().getQueryParameters().getParameters().get("courseId");
         if (values != null && !values.isEmpty()) {
             try { courseId = UUID.fromString(values.getFirst()); }
-            catch (IllegalArgumentException ex) { event.rerouteTo(InstructorCoursesView.class); }
+            catch (IllegalArgumentException ex) {
+                event.rerouteTo(InstructorCoursesView.class);
+                return;
+            }
         }
+        super.beforeEnter(event);
     }
 
     @Subscribe
