@@ -14,6 +14,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.router.QueryParameters;
+import ru.nntu.vst.studymanager.view.common.CourseReviewsDialog;
 import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import ru.nntu.vst.studymanager.service.StudentDashboardService;
@@ -50,6 +51,9 @@ public class MainView extends StandardMainView {
     private UiComponents uiComponents;
     @Autowired
     private CurrentUserSubstitution currentUserSubstitution;
+
+    @Autowired
+    private CourseReviewsDialog courseReviewsDialog;
 
     @Autowired
     private InstructorDashboardService instructorDashboardService;
@@ -134,6 +138,8 @@ public class MainView extends StandardMainView {
                 getUI().ifPresent(ui -> ui.navigate(InstructorSubmissionsView.class,
                         new QueryParameters(java.util.Map.of("courseId", java.util.List.of(row.id().toString())))))))
                 .setAutoWidth(true);
+        grid.addComponentColumn(row -> new Button(dashboardMessage("dashboardOpenReviews"), e ->
+                courseReviewsDialog.open(row.id()))).setAutoWidth(true);
         grid.setItems(data.courses());
         VerticalLayout content = new VerticalLayout(title, actions, metrics,
                 new H2(dashboardMessage("dashboardCourseStats")), grid,

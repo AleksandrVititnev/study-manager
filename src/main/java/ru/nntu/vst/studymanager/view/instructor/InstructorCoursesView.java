@@ -1,6 +1,7 @@
 package ru.nntu.vst.studymanager.view.instructor;
 
 import com.vaadin.flow.router.Route;
+import ru.nntu.vst.studymanager.view.common.CourseReviewsDialog;
 import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.button.Button;
@@ -18,6 +19,7 @@ import ru.nntu.vst.studymanager.view.main.MainView;
 @ViewController(id = "Instructor.courses")
 @ViewDescriptor(path = "instructor-courses-view.xml")
 public class InstructorCoursesView extends StandardView {
+    @Autowired private CourseReviewsDialog courseReviewsDialog;
     @Autowired private CurrentAuthentication authentication;
     @Autowired private Notifications notifications;
     @ViewComponent private MessageBundle messageBundle;
@@ -51,5 +53,15 @@ public class InstructorCoursesView extends StandardView {
         }
         getUI().ifPresent(ui -> ui.navigate(InstructorProgressView.class,
                 new RouteParameters("courseId", course.getId().toString())));
+    }
+
+    @Subscribe("openReviewsButton")
+    public void onOpenReviews(final ClickEvent<Button> event) {
+        Course course = coursesDataGrid.getSingleSelectedItem();
+        if (course == null) {
+            notifications.create(messageBundle.getMessage("selectCourse")).show();
+            return;
+        }
+        courseReviewsDialog.open(course.getId());
     }
 }

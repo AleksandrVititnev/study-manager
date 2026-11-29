@@ -3,6 +3,7 @@ package ru.nntu.vst.studymanager.view.student;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.router.Route;
+import ru.nntu.vst.studymanager.view.common.CourseReviewsDialog;
 import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.flowui.model.CollectionLoader;
 import io.jmix.flowui.Notifications;
@@ -21,6 +22,7 @@ import ru.nntu.vst.studymanager.view.main.MainView;
 @ViewController(id = "Course.catalog")
 @ViewDescriptor(path = "course-catalog-view.xml")
 public class CourseCatalogView extends StandardView {
+    @Autowired private CourseReviewsDialog courseReviewsDialog;
     @Autowired
     private StudentReviewService reviewService;
     private Map<UUID, StudentReviewService.Rating> ratings = Map.of();
@@ -70,5 +72,15 @@ public class CourseCatalogView extends StandardView {
         };
         notifications.create(messageBundle.getMessage(message)).show();
         coursesDl.load();
+    }
+
+    @Subscribe("openReviewsButton")
+    public void onOpenReviews(final ClickEvent<Button> event) {
+        Course course = coursesDataGrid.getSingleSelectedItem();
+        if (course == null) {
+            notifications.create(messageBundle.getMessage("selectCourse")).show();
+            return;
+        }
+        courseReviewsDialog.open(course.getId());
     }
 }
