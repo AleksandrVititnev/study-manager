@@ -41,6 +41,7 @@ class StudyWorkflowTest {
     @Autowired StudyAccountService accounts;
     @Autowired DataManager constrainedDataManager;
     @Autowired InstructorContentGuard contentGuard;
+    @Autowired DatabaseUserRepository userRepository;
     private User otherInstructor;
 
     private User student;
@@ -317,6 +318,34 @@ class StudyWorkflowTest {
         });
         assertEquals("Corrected lesson title", dataManager.load(Lesson.class).id(lesson.getId()).one().getTitle());
         assertEquals(100, asStudent(() -> progress.load(id)).percent());
+    }
+
+    @Test
+    void incompleteStudyProfileHasNoAuthoritiesUntilRepaired() {
+        var row = dataManager.load(io.jmix.securitydata.entity.RoleAssignmentEntity.class)
+                .query("select r from sec_RoleAssignmentEntity r where r.username = :username and r.roleCode = :code")
+                .parameter("username", instructor.getUsername())
+                .parameter("code", InstructorRowLevelRole.CODE).one();
+        dataManager.remove(row);
+        assertTrue(userRepository.loadUserByUsername(instructor.getUsername()).getAuthorities().isEmpty());
+
+        assertEquals(StudyAccountService.Result.SAVED,
+                accounts.assignProfile(instructor.getId(), StudyAccountService.Profile.INSTRUCTOR));
+        assertEquals(3, userRepository.loadUserByUsername(instructor.getUsername()).getAuthorities().size());
+        assertTrue(authenticator.withUser(instructor.getUsername(),
+                () -> constrainedDataManager.load(Course.class).id(course.getId()).optional().isPresent()));
+    }
+
+    @Test
+    void mixedStudyProfileHasNoAuthorities() {
+        var role = dataManager.create(io.jmix.securitydata.entity.RoleAssignmentEntity.class);
+        role.setUsername(student.getUsername());
+        role.setRoleCode(InstructorRole.CODE);
+        role.setRoleType(io.jmix.security.role.assignment.RoleAssignmentRoleType.RESOURCE);
+        dataManager.save(role);
+        assertTrue(userRepository.loadUserByUsername(student.getUsername()).getAuthorities().isEmpty());
+        assertEquals(StudyAccountService.Result.CONFLICTING_ROLES,
+                accounts.assignProfile(student.getId(), StudyAccountService.Profile.STUDENT));
     }
 
     private <T> T asStudent(java.util.function.Supplier<T> action) {

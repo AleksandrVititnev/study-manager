@@ -27,6 +27,7 @@ class CurrentStudyUserTest {
     }
 
     private void authenticate(String... roles) {
+        when(authentication.isSet()).thenReturn(true);
         var authorities = Arrays.stream(roles)
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList();
         when(authentication.getAuthentication()).thenReturn(
@@ -78,8 +79,10 @@ class CurrentStudyUserTest {
 
     @Test
     void missingAuthenticationIsDenied() {
-        when(authentication.getAuthentication()).thenReturn(null);
+        when(authentication.isSet()).thenReturn(false);
+        when(authentication.getAuthentication()).thenThrow(new IllegalStateException("No authentication"));
         assertFalse(currentUser.isStudent());
         assertThrows(AccessDeniedException.class, currentUser::requireActiveUser);
+        verify(authentication, never()).getAuthentication();
     }
 }

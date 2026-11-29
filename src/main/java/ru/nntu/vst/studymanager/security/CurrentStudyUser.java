@@ -31,6 +31,9 @@ public class CurrentStudyUser {
     }
 
     public User requireActiveUser() {
+        if (!authentication.isSet()) {
+            throw new AccessDeniedException("Active authenticated user required");
+        }
         var auth = authentication.getAuthentication();
         if (auth == null || !auth.isAuthenticated()
                 || !(authentication.getUser() instanceof User user) || !user.isEnabled()) {
