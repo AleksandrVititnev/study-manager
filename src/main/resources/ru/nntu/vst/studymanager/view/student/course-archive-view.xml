@@ -11,7 +11,10 @@
         </collection>
     </data>
     <layout>
-        <simplePagination id="pagination" dataLoader="enrollmentsDl"/>
+        <hbox>
+            <button id="openCourseButton" text="msg://viewCompletedCourse"/>
+            <simplePagination id="pagination" dataLoader="enrollmentsDl"/>
+        </hbox>
         <dataGrid id="enrollmentsDataGrid" dataContainer="enrollmentsDc" width="100%" minHeight="20em">
             <columns resizable="true">
                 <column property="course"/>

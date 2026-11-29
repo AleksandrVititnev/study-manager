@@ -12,6 +12,7 @@
     </data>
     <layout>
         <hbox>
+            <button id="openCourseButton" text="msg://continueLearning"/>
             <button id="cancelEnrollmentButton" text="msg://cancelEnrollmentButton"/>
             <simplePagination id="pagination" dataLoader="enrollmentsDl"/>
         </hbox>

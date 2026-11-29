@@ -15,7 +15,7 @@ public interface StudentRole {
     String CODE = "student-role";
 
     @MenuPolicy(menuIds = {"Course.catalog", "Student.myCourses", "Student.courseArchive"})
-    @ViewPolicy(viewIds = {"Course.catalog", "Student.myCourses", "Student.courseArchive"})
+    @ViewPolicy(viewIds = {"Course.catalog", "Student.myCourses", "Student.courseArchive", "Student.course"})
     void screens();
 
     @EntityPolicy(entityClass = Course.class, actions = EntityPolicyAction.READ)

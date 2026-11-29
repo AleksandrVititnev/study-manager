@@ -1,6 +1,7 @@
 package ru.nntu.vst.studymanager.view.student;
 
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -69,5 +70,16 @@ public class MyCoursesView extends StandardView {
         User user = (User) authentication.getUser();
         enrollmentsDl.setParameter("studentId", user.getId());
         enrollmentsDl.load();
+    }
+
+    @Subscribe("openCourseButton")
+    public void onOpenCourse(final ClickEvent<Button> event) {
+        Enrollment enrollment = enrollmentsDataGrid.getSingleSelectedItem();
+        if (enrollment == null) {
+            notifications.create(messageBundle.getMessage("selectCourse")).show();
+            return;
+        }
+        getUI().ifPresent(ui -> ui.navigate(StudentCourseView.class,
+                new RouteParameters("enrollmentId", enrollment.getId().toString())));
     }
 }
