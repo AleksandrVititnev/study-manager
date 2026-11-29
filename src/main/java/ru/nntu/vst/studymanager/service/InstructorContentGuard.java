@@ -28,13 +28,15 @@ public class InstructorContentGuard {
     public boolean canWrite(CourseModule module) {
         return module.getCourse() != null && ownsCourse(module.getCourse())
                 && storedOwner("select m.course.instructor.id from CourseModule m where m.id = :id", module.getId())
-                && sameParent("select m.course.id from CourseModule m where m.id = :id", module.getId(), module.getCourse().getId());
+                && sameParent("select m.course.id from CourseModule m where m.id = :id", module.getId(), module.getCourse().getId())
+                && allowsAddition("select m.id from CourseModule m where m.id = :id", module.getId(), module.getCourse().getId());
     }
 
     public boolean canWrite(Lesson lesson) {
         return lesson.getModule() != null && ownsModule(lesson.getModule())
                 && storedOwner("select l.module.course.instructor.id from Lesson l where l.id = :id", lesson.getId())
-                && sameParent("select l.module.id from Lesson l where l.id = :id", lesson.getId(), lesson.getModule().getId());
+                && sameParent("select l.module.id from Lesson l where l.id = :id", lesson.getId(), lesson.getModule().getId())
+                && allowsAddition("select l.id from Lesson l where l.id = :id", lesson.getId(), courseId(lesson.getModule()));
     }
 
     public boolean canWrite(Assignment assignment) {
@@ -43,7 +45,33 @@ public class InstructorContentGuard {
         return ownsLesson(assignment.getLesson())
                 && storedOwner("select a.lesson.module.course.instructor.id from Assignment a where a.id = :id", assignment.getId())
                 && sameParent("select a.lesson.id from Assignment a where a.id = :id", assignment.getId(), lessonId)
-                && preservesAwardedScores(assignment);
+                && preservesAwardedScores(assignment)
+                && allowsAddition("select a.id from Assignment a where a.id = :id", assignment.getId(), courseId(assignment.getLesson()));
+    }
+
+    /**
+     * Existing content remains editable, but a completed enrollment must not
+     * acquire new required content. Resolve persisted parents by ID so that
+     * shallow fetch plans do not require traversing unloaded relationships.
+     */
+    private boolean allowsAddition(String existingQuery, UUID entityId, UUID courseId) {
+        if (dataManager.loadValue(existingQuery, UUID.class).parameter("id", entityId).optional().isPresent()) {
+            return true;
+        }
+        return courseId != null && noReferences(
+                "select count(e) from Enrollment e where e.course.id = :id and e.status = 'COMPLETED'", courseId);
+    }
+
+    private UUID courseId(CourseModule module) {
+        return dataManager.loadValue("select m.course.id from CourseModule m where m.id = :id", UUID.class)
+                .parameter("id", module.getId()).optional()
+                .orElseGet(() -> module.getCourse() == null ? null : module.getCourse().getId());
+    }
+
+    private UUID courseId(Lesson lesson) {
+        return dataManager.loadValue("select l.module.course.id from Lesson l where l.id = :id", UUID.class)
+                .parameter("id", lesson.getId()).optional()
+                .orElseGet(() -> lesson.getModule() == null ? null : courseId(lesson.getModule()));
     }
 
     /** Existing grades must remain valid when an instructor changes the assignment maximum. */

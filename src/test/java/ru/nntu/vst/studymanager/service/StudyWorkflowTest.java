@@ -261,6 +261,64 @@ class StudyWorkflowTest {
                 dataManager.load(Assignment.class).id(assignment.getId()).one().getMaxScore()));
     }
 
+    @Test
+    void completedEnrollmentProtectsCurriculumFromNewRequiredContent() {
+        UUID id = enrollment().getId();
+        CourseModule existingModule = dataManager.load(CourseModule.class)
+                .query("select m from CourseModule m where m.course.id = :id")
+                .parameter("id", course.getId())
+                .fetchPlan(b -> b.addFetchPlan("_base").add("course", "_instance_name")).one();
+
+        CourseModule newModule = dataManager.create(CourseModule.class);
+        newModule.setCourse(course);
+        newModule.setTitle("Additional module");
+        newModule.setOrderNumber(2);
+
+        Lesson newLesson = dataManager.create(Lesson.class);
+        newLesson.setModule(existingModule);
+        newLesson.setTitle("Additional lesson");
+        newLesson.setOrderNumber(2);
+
+        Assignment newAssignment = dataManager.create(Assignment.class);
+        newAssignment.setLesson(lesson);
+        newAssignment.setTitle("Additional assignment");
+        newAssignment.setMaxScore(BigDecimal.TEN);
+
+        authenticator.withUser(instructor.getUsername(), () -> {
+            assertTrue(contentGuard.canWrite(newModule));
+            assertTrue(contentGuard.canWrite(newLesson));
+            assertTrue(contentGuard.canWrite(newAssignment));
+            return null;
+        });
+
+        asStudent(() -> progress.completeLesson(id, lesson.getId()));
+        assertEquals(StudentSubmissionService.Result.SUBMITTED, submit(id, "Answer"));
+        Submission submitted = loadSubmission();
+        assertEquals(InstructorGradingService.Result.SAVED,
+                grade(submitted.getId(), submitted.getVersion(), BigDecimal.TEN, null, false));
+        assertTrue(asStudent(() -> progress.completeCourse(id)).archived());
+
+        Lesson existingLesson = dataManager.load(Lesson.class).id(lesson.getId())
+                .fetchPlan(b -> b.addFetchPlan("_base").add("module", "_instance_name")).one();
+        Assignment existingAssignment = dataManager.load(Assignment.class).id(assignment.getId())
+                .fetchPlan(b -> b.addFetchPlan("_base").add("lesson", "_instance_name")).one();
+        existingLesson.setTitle("Corrected lesson title");
+        existingAssignment.setDescription("Clarified assignment");
+        authenticator.withUser(instructor.getUsername(), () -> {
+            assertFalse(contentGuard.canWrite(newModule));
+            assertFalse(contentGuard.canWrite(newLesson));
+            assertFalse(contentGuard.canWrite(newAssignment));
+            assertTrue(contentGuard.canWrite(existingModule));
+            assertTrue(contentGuard.canWrite(existingLesson));
+            assertTrue(contentGuard.canWrite(existingAssignment));
+            constrainedDataManager.save(existingLesson);
+            constrainedDataManager.save(existingAssignment);
+            return null;
+        });
+        assertEquals("Corrected lesson title", dataManager.load(Lesson.class).id(lesson.getId()).one().getTitle());
+        assertEquals(100, asStudent(() -> progress.load(id)).percent());
+    }
+
     private <T> T asStudent(java.util.function.Supplier<T> action) {
         return authenticator.withUser(student.getUsername(), action::get);
     }
