@@ -14,8 +14,8 @@ import ru.nntu.vst.studymanager.entity.*;
 public interface InstructorRole {
     String CODE = "instructor-role";
 
-    @MenuPolicy(menuIds = {"Instructor.courses", "Instructor.submissions", "Assignment.list", "CourseCategory.list"})
-    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions", "Instructor.progress", "Course.detail", "CourseModule.detail", "Lesson.detail", "Lesson.list", "CourseModule.list", "Course.list", "CourseCategory.list", "CourseCategory.detail", "Assignment.list", "Assignment.detail"})
+    @MenuPolicy(menuIds = {"Instructor.courses", "Instructor.submissions", "Assignment.list", "CourseCategory.list", "Instructor.createStudent"})
+    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions", "Instructor.progress", "Instructor.createStudent", "Course.detail", "CourseModule.detail", "Lesson.detail", "Lesson.list", "CourseModule.list", "Course.list", "CourseCategory.list", "CourseCategory.detail", "Assignment.list", "Assignment.detail"})
     void screens();
 
     @EntityPolicy(entityClass = Course.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})

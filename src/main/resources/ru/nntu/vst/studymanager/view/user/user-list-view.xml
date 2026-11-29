@@ -34,6 +34,8 @@
                 <button id="createButton" action="usersDataGrid.createAction"/>
                 <button id="editButton" action="usersDataGrid.editAction"/>
                 <button id="removeButton" action="usersDataGrid.removeAction"/>
+                <button id="assignStudentButton" text="msg://assignStudent" visible="false"/>
+                <button id="assignInstructorButton" text="msg://assignInstructor" visible="false"/>
                 <button id="showRoleAssignmentsButton" action="usersDataGrid.showRoleAssignmentsAction"/>
                 <dropdownButton id="additionalButton" text="msg://additionalMenu" icon="COG">
                     <items>
