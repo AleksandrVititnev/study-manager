@@ -51,6 +51,7 @@
                        classNames="jmix-initial-layout-logo"/>
             </div>
             <div id="instructorDashboard" visible="false"/>
+            <div id="studentDashboard" visible="false"/>
         </initialLayout>
     </appLayout>
 </mainView>

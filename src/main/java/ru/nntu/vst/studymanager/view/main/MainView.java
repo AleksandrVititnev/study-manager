@@ -14,6 +14,14 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.router.QueryParameters;
+import com.vaadin.flow.router.RouteParameters;
+import com.vaadin.flow.component.progressbar.ProgressBar;
+import ru.nntu.vst.studymanager.service.StudentDashboardService;
+import ru.nntu.vst.studymanager.view.student.CourseCatalogView;
+import ru.nntu.vst.studymanager.view.student.MyCoursesView;
+import ru.nntu.vst.studymanager.view.student.CourseArchiveView;
+import ru.nntu.vst.studymanager.view.student.StudentCourseView;
+import ru.nntu.vst.studymanager.entity.EnrollmentStatus;
 import io.jmix.flowui.view.Subscribe;
 import io.jmix.flowui.view.ViewComponent;
 import ru.nntu.vst.studymanager.service.InstructorDashboardService;
@@ -46,6 +54,12 @@ public class MainView extends StandardMainView {
     @Autowired
     private InstructorDashboardService instructorDashboardService;
 
+    @Autowired
+    private StudentDashboardService studentDashboardService;
+
+    @ViewComponent
+    private Div studentDashboard;
+
     @ViewComponent
     private Div instructorDashboard;
 
@@ -54,11 +68,13 @@ public class MainView extends StandardMainView {
 
     @Subscribe
     public void onReady(final ReadyEvent event) {
-        if (instructorDashboardService.isInstructor()) {
-            defaultHomeContent.setVisible(false);
-            instructorDashboard.setVisible(true);
-            renderInstructorDashboard();
-        }
+        boolean instructor = instructorDashboardService.isInstructor();
+        boolean student = !instructor && studentDashboardService.isStudent();
+        defaultHomeContent.setVisible(!instructor && !student);
+        instructorDashboard.setVisible(instructor);
+        studentDashboard.setVisible(student);
+        if (instructor) renderInstructorDashboard();
+        else if (student) renderStudentDashboard();
     }
 
     private String dashboardMessage(String key) {
@@ -124,6 +140,63 @@ public class MainView extends StandardMainView {
                 new Span(dashboardMessage("dashboardCurrentStatuses")));
         content.setWidthFull();
         instructorDashboard.add(content);
+    }
+
+    private void renderStudentDashboard() {
+        var data = studentDashboardService.load();
+        studentDashboard.removeAll();
+        studentDashboard.getStyle().set("width", "100%").set("max-width", "80rem");
+        HorizontalLayout actions = new HorizontalLayout(
+                new Button(dashboardMessage("dashboardRefresh"), e -> renderStudentDashboard()),
+                new Button(dashboardMessage("studentDashboardCatalog"), e ->
+                        getUI().ifPresent(ui -> ui.navigate(CourseCatalogView.class))),
+                new Button(dashboardMessage("studentDashboardMyCourses"), e ->
+                        getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class))),
+                new Button(dashboardMessage("studentDashboardArchive"), e ->
+                        getUI().ifPresent(ui -> ui.navigate(CourseArchiveView.class))));
+        actions.getStyle().set("flex-wrap", "wrap");
+        FlexLayout metrics = new FlexLayout(
+                metric("studentDashboardActive", Long.toString(data.active())),
+                metric("studentDashboardCompleted", Long.toString(data.completed())),
+                metric("dashboardPending", Long.toString(data.pending())),
+                metric("dashboardGraded", Long.toString(data.graded())),
+                metric("dashboardReturned", Long.toString(data.returned())));
+        metrics.setFlexWrap(FlexLayout.FlexWrap.WRAP);
+        metrics.getStyle().set("gap", "var(--lumo-space-m)");
+        metrics.setWidthFull();
+
+        Grid<StudentDashboardService.CourseStats> grid = new Grid<>();
+        grid.setWidthFull();
+        grid.setHeight("25em");
+        grid.addColumn(StudentDashboardService.CourseStats::title)
+                .setHeader(dashboardMessage("dashboardCourse")).setSortable(true).setAutoWidth(true);
+        grid.addColumn(row -> messages.getMessage(row.status()))
+                .setHeader(dashboardMessage("studentDashboardStatus")).setAutoWidth(true);
+        grid.addComponentColumn(row -> {
+            ProgressBar bar = new ProgressBar();
+            bar.setValue(row.percent() / 100.0);
+            VerticalLayout cell = new VerticalLayout(new Span(row.completedLessons() + "/" + row.totalLessons()
+                    + " (" + row.percent() + "%)"), bar);
+            cell.setPadding(false);
+            cell.setSpacing(false);
+            return cell;
+        }).setHeader(dashboardMessage("studentDashboardProgress")).setAutoWidth(true);
+        grid.addColumn(StudentDashboardService.CourseStats::pending).setHeader(dashboardMessage("dashboardPending")).setAutoWidth(true);
+        grid.addColumn(StudentDashboardService.CourseStats::graded).setHeader(dashboardMessage("dashboardGraded")).setAutoWidth(true);
+        grid.addColumn(StudentDashboardService.CourseStats::returned).setHeader(dashboardMessage("dashboardReturned")).setAutoWidth(true);
+        grid.addColumn(row -> row.points().stripTrailingZeros().toPlainString() + " / "
+                + row.maxPoints().stripTrailingZeros().toPlainString())
+                .setHeader(dashboardMessage("studentDashboardPoints")).setAutoWidth(true);
+        grid.addComponentColumn(row -> new Button(dashboardMessage(row.status() == EnrollmentStatus.COMPLETED
+                        ? "studentDashboardView" : "studentDashboardContinue"), e ->
+                getUI().ifPresent(ui -> ui.navigate(StudentCourseView.class,
+                        new RouteParameters("enrollmentId", row.enrollmentId().toString()))))).setAutoWidth(true);
+        grid.setItems(data.courses());
+        VerticalLayout content = new VerticalLayout(new H2(dashboardMessage("studentDashboardTitle")),
+                actions, metrics, new H2(dashboardMessage("studentDashboardProgress")), grid);
+        content.setWidthFull();
+        if (data.courses().isEmpty()) content.add(new Span(dashboardMessage("studentDashboardEmpty")));
+        studentDashboard.add(content);
     }
 
     @Install(to = "userMenu", subject = "buttonRenderer")
