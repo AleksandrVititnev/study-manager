@@ -35,7 +35,7 @@ public class CourseModule {
     @NotNull
     private String title;
 
-    @Column(name = "DESCRIPTION", nullable = false)
+    @Column(name = "DESCRIPTION")
     @Lob
     private String description;
 

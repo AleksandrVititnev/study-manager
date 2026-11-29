@@ -75,8 +75,7 @@ public class CourseDetailView extends StandardDetailView<Course> {
             List<CourseModule> generated = curriculumService.generate(
                     getEditedEntity(), firstNumber, moduleCount.getValue(), lessonCount.getValue(),
                     messageBundle.getMessage("generatedModule"),
-                    messageBundle.getMessage("generatedLesson"),
-                    messageBundle.getMessage("generatedModuleDescription"));
+                    messageBundle.getMessage("generatedLesson"));
             for (CourseModule module : generated) {
                 modulesDc.getMutableItems().add(context.merge(module));
             }

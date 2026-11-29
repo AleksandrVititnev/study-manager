@@ -24,8 +24,7 @@ public class CourseCurriculumService {
      */
     public List<CourseModule> generate(Course course, int firstNumber,
                                        int moduleCount, int lessonCount,
-                                       String modulePrefix, String lessonPrefix,
-                                       String moduleDescription) {
+                                       String modulePrefix, String lessonPrefix) {
         if (firstNumber < 1 || moduleCount < 1 || moduleCount > MAX_COUNT
                 || lessonCount < 1 || lessonCount > MAX_COUNT) {
             throw new IllegalArgumentException("Invalid curriculum size or starting number");
@@ -38,7 +37,6 @@ public class CourseCurriculumService {
             module.setCourse(course);
             module.setOrderNumber(number);
             module.setTitle(modulePrefix + " " + number);
-            module.setDescription(moduleDescription);
 
             List<Lesson> lessons = new ArrayList<>();
             for (int j = 1; j <= lessonCount; j++) {
