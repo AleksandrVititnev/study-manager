@@ -215,6 +215,7 @@ public class CourseDetailView extends StandardDetailView<Course> {
             return;
         }
         ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setId("curriculumRemovalDialog");
         dialog.setHeader(messageBundle.getMessage("curriculumDeleteTitle"));
         dialog.setText(messageBundle.getMessage("curriculumDeleteConfirm"));
         dialog.setCancelable(true);
