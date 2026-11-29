@@ -8,6 +8,9 @@ import io.jmix.flowui.model.CollectionLoader;
 import io.jmix.flowui.Notifications;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.view.*;
+import ru.nntu.vst.studymanager.service.StudentReviewService;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.nntu.vst.studymanager.entity.Course;
 import ru.nntu.vst.studymanager.entity.User;
@@ -18,6 +21,10 @@ import ru.nntu.vst.studymanager.view.main.MainView;
 @ViewController(id = "Course.catalog")
 @ViewDescriptor(path = "course-catalog-view.xml")
 public class CourseCatalogView extends StandardView {
+    @Autowired
+    private StudentReviewService reviewService;
+    private Map<UUID, StudentReviewService.Rating> ratings = Map.of();
+
     @ViewComponent
     private DataGrid<Course> coursesDataGrid;
     @ViewComponent
@@ -33,8 +40,18 @@ public class CourseCatalogView extends StandardView {
     private CollectionLoader<Course> coursesDl;
 
     @Subscribe
+    public void onInit(final InitEvent event) {
+        coursesDataGrid.addColumn(course -> {
+            var rating = ratings.get(course.getId());
+            return rating == null ? messageBundle.getMessage("noCourseRating")
+                    : "★ " + rating.average().toPlainString() + " / 5 (" + rating.count() + ")";
+        }).setHeader(messageBundle.getMessage("catalogRating")).setAutoWidth(true);
+    }
+
+    @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
         User student = (User) authentication.getUser();
+        ratings = reviewService.publishedRatings();
         coursesDl.setParameter("studentId", student.getId());
         coursesDl.load();
     }

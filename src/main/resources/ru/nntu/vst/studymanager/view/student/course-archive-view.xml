@@ -12,6 +12,7 @@
     </data>
     <layout>
         <hbox>
+            <button id="reviewCourseButton" text="msg://reviewCourse"/>
             <button id="openCourseButton" text="msg://viewCompletedCourse"/>
             <simplePagination id="pagination" dataLoader="enrollmentsDl"/>
         </hbox>
