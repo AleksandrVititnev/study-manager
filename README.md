@@ -34,10 +34,10 @@ git clone https://github.com/AleksandrVititnev/study-manager.git
 cd study-manager
 ```
 
-Репозиторий требует предоставленного доступа, если он закрыт. Для работы с текущей веткой разработки:
+Репозиторий требует предоставленного доступа, если он закрыт. Для работы с основной веткой проекта:
 
 ```bash
-git switch feat/project-hardening
+git switch main
 ```
 
 Запуск из корня проекта:
