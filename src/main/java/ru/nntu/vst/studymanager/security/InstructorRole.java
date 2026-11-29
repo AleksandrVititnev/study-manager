@@ -38,8 +38,8 @@ public interface InstructorRole {
     void lesson();
 
     @EntityPolicy(entityClass = Assignment.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE, EntityPolicyAction.DELETE})
-    @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline"}, action = EntityAttributePolicyAction.VIEW)
-    @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline"}, action = EntityAttributePolicyAction.MODIFY)
+    @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline", "answerType", "programmingLanguage"}, action = EntityAttributePolicyAction.VIEW)
+    @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline", "answerType", "programmingLanguage"}, action = EntityAttributePolicyAction.MODIFY)
     void assignment();
 
     @EntityPolicy(entityClass = User.class, actions = EntityPolicyAction.READ)

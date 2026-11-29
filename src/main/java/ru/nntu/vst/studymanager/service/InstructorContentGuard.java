@@ -46,6 +46,7 @@ public class InstructorContentGuard {
                 && storedOwner("select a.lesson.module.course.instructor.id from Assignment a where a.id = :id", assignment.getId())
                 && sameParent("select a.lesson.id from Assignment a where a.id = :id", assignment.getId(), lessonId)
                 && preservesAwardedScores(assignment)
+                && preservesAnswerFormat(assignment)
                 && allowsAddition("select a.id from Assignment a where a.id = :id", assignment.getId(), courseId(assignment.getLesson()));
     }
 
@@ -72,6 +73,19 @@ public class InstructorContentGuard {
         return dataManager.loadValue("select l.module.course.id from Lesson l where l.id = :id", UUID.class)
                 .parameter("id", lesson.getId()).optional()
                 .orElseGet(() -> lesson.getModule() == null ? null : courseId(lesson.getModule()));
+    }
+
+    /** Prevent changing the interpretation of previously submitted answers. */
+    private boolean preservesAnswerFormat(Assignment assignment) {
+        if (assignment.getAnswerType() == null || assignment.getProgrammingLanguage() == null) return false;
+        if (noReferences("select count(s) from Submission s where s.assignment.id = :id", assignment.getId())) {
+            return true;
+        }
+        return dataManager.load(Assignment.class).id(assignment.getId()).optional()
+                .map(stored -> stored.getAnswerType() == assignment.getAnswerType()
+                        && (stored.getAnswerType() != AnswerType.CODE
+                            || stored.getProgrammingLanguage() == assignment.getProgrammingLanguage()))
+                .orElse(false);
     }
 
     /** Existing grades must remain valid when an instructor changes the assignment maximum. */

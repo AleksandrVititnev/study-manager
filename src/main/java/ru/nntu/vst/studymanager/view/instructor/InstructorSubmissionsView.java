@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import ru.nntu.vst.studymanager.entity.*;
 import ru.nntu.vst.studymanager.service.InstructorGradingService;
+import ru.nntu.vst.studymanager.view.common.AnswerEditor;
 import ru.nntu.vst.studymanager.view.main.MainView;
 import java.util.UUID;
 
@@ -100,12 +101,10 @@ public class InstructorSubmissionsView extends StandardView implements BeforeEnt
         content.add(new Span(submission.getStudent().getDisplayName()),
                 new Span(submission.getAssignment().getTitle()),
                 new Span(messageBundle.formatMessage("maxScore", submission.getAssignment().getMaxScore().stripTrailingZeros().toPlainString())));
-        TextArea answer = new TextArea(messageBundle.getMessage("answer"));
-        answer.setId("reviewAnswerField");
-        answer.setWidthFull();
-        answer.setValue(submission.getAnswer());
-        answer.setReadOnly(true);
-        content.add(answer);
+        var answer = AnswerEditor.create(messageBundle.getMessage("answer"), "reviewAnswerField",
+                submission.getAnswer(), submission.getAssignment().getAnswerType(),
+                submission.getAssignment().getProgrammingLanguage(), true);
+        content.add(AnswerEditor.component(answer));
         BigDecimalField score = new BigDecimalField(messageBundle.getMessage("score"));
         score.setId("reviewScoreField");
         score.setWidthFull();

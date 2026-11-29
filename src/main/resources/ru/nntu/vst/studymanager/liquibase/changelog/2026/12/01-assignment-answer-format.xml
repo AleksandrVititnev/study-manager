@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="assignment-answer-format-20261201" author="study-manager">
+        <addColumn tableName="ASSIGNMENT">
+            <column name="ANSWER_TYPE" type="varchar(16)" defaultValue="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROGRAMMING_LANGUAGE" type="varchar(32)" defaultValue="JAVA">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="ASSIGNMENT" columnName="PROGRAMMING_LANGUAGE"/>
+            <dropColumn tableName="ASSIGNMENT" columnName="ANSWER_TYPE"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
