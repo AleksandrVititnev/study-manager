@@ -10,6 +10,7 @@
               title="msg://ru.nntu.vst.studymanager.view.coursemodule/courseModuleListView.title"/>
         <item view="Lesson.list" title="msg://ru.nntu.vst.studymanager.view.lesson/lessonListView.title"/>
         <item view="Enrollment.list" title="msg://ru.nntu.vst.studymanager.view.enrollment/enrollmentListView.title"/>
+        <item view="Assignment.list" title="msg://ru.nntu.vst.studymanager.view.assignment/assignmentListView.title"/>
     </menu>
 
 </menu-config>
