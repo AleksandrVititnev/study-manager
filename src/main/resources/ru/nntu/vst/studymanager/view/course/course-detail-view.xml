@@ -8,8 +8,15 @@
             <fetchPlan extends="_base">
                 <property name="instructor" fetchPlan="_base"/>
                 <property name="category" fetchPlan="_base"/>
+                <property name="modules" fetchPlan="_base">
+                    <property name="course" fetchPlan="_instance_name"/>
+                    <property name="lessons" fetchPlan="_base">
+                        <property name="module" fetchPlan="_instance_name"/>
+                    </property>
+                </property>
             </fetchPlan>
             <loader id="courseDl"/>
+            <collection id="modulesDc" property="modules"/>
         </instance>
         <collection id="instructorsDc"
                     class="ru.nntu.vst.studymanager.entity.User">
@@ -53,6 +60,33 @@
                 </actions>
             </entityPicker>
         </formLayout>
+        <h3 text="msg://modulesSection"/>
+        <hbox>
+            <button action="modulesDataGrid.createAction"/>
+            <button action="modulesDataGrid.editAction"/>
+            <button action="modulesDataGrid.removeAction"/>
+        </hbox>
+        <dataGrid id="modulesDataGrid" dataContainer="modulesDc"
+                  width="100%" minHeight="12em">
+            <actions>
+                <action id="createAction" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="editAction" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns>
+                <column property="orderNumber"/>
+                <column property="title"/>
+                <column property="description"/>
+            </columns>
+        </dataGrid>
         <hbox id="detailActions">
             <button id="saveAndCloseButton" action="saveCloseAction"/>
             <button id="closeButton" action="closeAction"/>

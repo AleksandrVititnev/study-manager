@@ -7,8 +7,12 @@
                   class="ru.nntu.vst.studymanager.entity.CourseModule">
             <fetchPlan extends="_base">
                 <property name="course" fetchPlan="_base"/>
+                <property name="lessons" fetchPlan="_base">
+                    <property name="module" fetchPlan="_instance_name"/>
+                </property>
             </fetchPlan>
             <loader id="courseModuleDl"/>
+            <collection id="lessonsDc" property="lessons"/>
         </instance>
     </data>
     <facets>
@@ -34,6 +38,33 @@
                 </actions>
             </entityPicker>
         </formLayout>
+        <h3 text="msg://lessonsSection"/>
+        <hbox>
+            <button action="lessonsDataGrid.createAction"/>
+            <button action="lessonsDataGrid.editAction"/>
+            <button action="lessonsDataGrid.removeAction"/>
+        </hbox>
+        <dataGrid id="lessonsDataGrid" dataContainer="lessonsDc"
+                  width="100%" minHeight="12em">
+            <actions>
+                <action id="createAction" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="editAction" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns>
+                <column property="orderNumber"/>
+                <column property="title"/>
+                <column property="description"/>
+            </columns>
+        </dataGrid>
         <hbox id="detailActions">
             <button id="saveAndCloseButton" action="saveCloseAction"/>
             <button id="closeButton" action="closeAction"/>
