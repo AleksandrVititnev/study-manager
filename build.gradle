@@ -21,6 +21,16 @@ repositories {
     }
 }
 
+// Resolve the same Mockito version as the test runtime, without agent dependencies.
+configurations {
+    mockitoAgent {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+        shouldResolveConsistentlyWith(configurations.testRuntimeClasspath)
+    }
+}
+
 dependencies {
     implementation 'io.jmix.translations:jmix-translations-ru'
 
@@ -45,12 +55,32 @@ dependencies {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
     }
     testImplementation 'io.jmix.flowui:jmix-flowui-test-assist'
+    mockitoAgent 'org.mockito:mockito-core'
 }
 
 configurations.implementation {
     exclude group: 'com.vaadin', module: 'hilla'
     exclude group: 'com.vaadin', module: 'hilla-dev'
     exclude group: 'com.vaadin', module: 'copilot'
+}
+
+// Attach Mockito at JVM startup instead of dynamically attaching Byte Buddy.
+abstract class MockitoAgentArguments implements org.gradle.process.CommandLineArgumentProvider {
+    @org.gradle.api.tasks.Classpath
+    abstract org.gradle.api.file.ConfigurableFileCollection getAgentJar()
+
+    @Override
+    Iterable<String> asArguments() {
+        ["-javaagent:${agentJar.singleFile.absolutePath}"]
+    }
+}
+
+tasks.withType(Test).configureEach {
+    def agentArguments = objects.newInstance(MockitoAgentArguments)
+    agentArguments.agentJar.from(configurations.mockitoAgent)
+    jvmArgumentProviders.add(agentArguments)
+    // The DB-backed tests share a single file-based HSQLDB instance.
+    maxParallelForks = 1
 }
 
 test {
