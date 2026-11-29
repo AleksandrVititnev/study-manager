@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:c="http://jmix.io/schema/flowui/jpql-condition"
+      title="msg://courseReviewListView.title"
+      focusComponent="courseReviewsDataGrid">
+    <data>
+        <collection id="courseReviewsDc"
+                    class="ru.nntu.vst.studymanager.entity.CourseReview">
+            <fetchPlan extends="_base">
+                <property name="student" fetchPlan="_instance_name"/>
+                <property name="course" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="courseReviewsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from CourseReview e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <layout>
+        <genericFilter id="genericFilter"
+                       dataLoader="courseReviewsDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="courseReviewsDataGrid.createAction"/>
+                <button id="editButton" action="courseReviewsDataGrid.editAction"/>
+                <button id="removeButton" action="courseReviewsDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="courseReviewsDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="courseReviewsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  dataContainer="courseReviewsDc"
+                  columnReorderingAllowed="true">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="student"/>
+                <column property="course"/>
+                <column property="rating"/>
+                <column property="createdAt"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

@@ -13,6 +13,7 @@
         <item view="Assignment.list" title="msg://ru.nntu.vst.studymanager.view.assignment/assignmentListView.title"/>
         <item view="Submission.list" title="msg://ru.nntu.vst.studymanager.view.submission/submissionListView.title"/>
         <item view="Progress.list" title="msg://ru.nntu.vst.studymanager.view.progress/progressListView.title"/>
+        <item view="CourseReview.list" title="msg://ru.nntu.vst.studymanager.view.coursereview/courseReviewListView.title"/>
     </menu>
 
 </menu-config>
