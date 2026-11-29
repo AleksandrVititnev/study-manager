@@ -29,7 +29,17 @@ public class ProgressService {
 
     public static class PendingAssignmentsException extends RuntimeException {}
     public static class PendingLessonsException extends RuntimeException {}
-    public static class UngradedAssignmentsException extends RuntimeException {}
+    public static class UngradedAssignmentsException extends RuntimeException {
+        private final List<String> pendingTitles;
+
+        public UngradedAssignmentsException(List<String> pendingTitles) {
+            this.pendingTitles = List.copyOf(pendingTitles);
+        }
+
+        public List<String> getPendingTitles() {
+            return pendingTitles;
+        }
+    }
 
     private final UnconstrainedDataManager dataManager;
     private final CurrentAuthentication authentication;
@@ -86,8 +96,9 @@ public class ProgressService {
         if (result.total() == 0 || result.completed() != result.total()) {
             throw new PendingLessonsException();
         }
-        if (!allAssignmentsGraded(enrollment, student)) {
-            throw new UngradedAssignmentsException();
+        List<String> pending = pendingAssignments(enrollment, student);
+        if (!pending.isEmpty()) {
+            throw new UngradedAssignmentsException(pending);
         }
         enrollment.setStatus(EnrollmentStatus.COMPLETED);
         enrollment.setCompletedAt(LocalDateTime.now());
@@ -95,11 +106,18 @@ public class ProgressService {
         return new CourseProgress(result.title(), true, result.modules(), result.completed(), result.total());
     }
 
-    private boolean allAssignmentsGraded(Enrollment enrollment, User student) {
-        return dataManager.loadValue(
-                "select count(a) from Assignment a where a.lesson.module.course.id = :courseId and not exists (select s.id from Submission s where s.assigment.id = a.id and s.student.id = :studentId and s.status = 'GRADED' and s.score is not null)",
-                Long.class).parameter("courseId", enrollment.getCourse().getId())
-                .parameter("studentId", student.getId()).one() == 0;
+    private List<String> pendingAssignments(Enrollment enrollment, User student) {
+        UUID courseId = enrollment.getCourse().getId();
+        List<Assignment> assignments = dataManager.load(Assignment.class)
+                .query("select a from Assignment a where a.lesson.module.course.id = :courseId order by a.title")
+                .parameter("courseId", courseId).list();
+        Set<UUID> gradedIds = new HashSet<>(dataManager.loadValue(
+                "select s.assigment.id from Submission s where s.student.id = :studentId and s.assigment.lesson.module.course.id = :courseId and s.status = :status and s.score is not null",
+                UUID.class).parameter("studentId", student.getId())
+                .parameter("courseId", courseId)
+                .parameter("status", SubmissionStatus.GRADED.getId()).list());
+        return assignments.stream().filter(a -> !gradedIds.contains(a.getId()))
+                .map(Assignment::getTitle).toList();
     }
 
     private CourseProgress snapshot(Enrollment enrollment, User student) {

@@ -252,7 +252,7 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             } catch (ProgressService.PendingLessonsException ex) {
                 notifications.create(messageBundle.getMessage("pendingLessons")).show();
             } catch (ProgressService.UngradedAssignmentsException ex) {
-                notifications.create(messageBundle.getMessage("ungradedAssignments")).show();
+                notifications.create(messageBundle.formatMessage("ungradedAssignmentsDetails", String.join(", ", ex.getPendingTitles()))).show();
             } catch (AccessDeniedException ex) {
                 notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
                 getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));

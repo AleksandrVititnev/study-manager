@@ -29,6 +29,10 @@ public class SubmissionDetailView extends StandardDetailView<Submission> {
         BigDecimal score = submission.getScore();
         Assignment assignment = submission.getAssigment();
 
+        if (submission.getStatus() == SubmissionStatus.GRADED && score == null) {
+            event.getErrors().add(messageBundle.getMessage("gradedScoreRequired"));
+            return;
+        }
         if (score == null || assignment == null) {
             return;
         }
