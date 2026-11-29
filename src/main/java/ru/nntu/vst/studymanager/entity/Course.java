@@ -52,12 +52,12 @@ public class Course {
     private LocalDateTime createdAt;
 
     @NotNull
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "INSTRUCTOR_ID", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User instructor;
 
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "CATEGORY_ID", nullable = false)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

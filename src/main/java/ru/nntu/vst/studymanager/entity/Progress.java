@@ -24,12 +24,12 @@ public class Progress {
     private UUID id;
 
     @NotNull
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "STUDENT_ID", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User student;
 
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "LESSON_ID", nullable = false)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -27,17 +27,17 @@ public interface InstructorRole {
     @EntityAttributePolicy(entityClass = CourseCategory.class, attributes = {"name", "description"}, action = EntityAttributePolicyAction.VIEW)
     void category();
 
-    @EntityPolicy(entityClass = CourseModule.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})
+    @EntityPolicy(entityClass = CourseModule.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE, EntityPolicyAction.DELETE})
     @EntityAttributePolicy(entityClass = CourseModule.class, attributes = {"title", "course"}, action = EntityAttributePolicyAction.VIEW)
     @EntityAttributePolicy(entityClass = CourseModule.class, attributes = {"title", "description", "orderNumber", "course", "lessons"}, action = EntityAttributePolicyAction.MODIFY)
     void module();
 
-    @EntityPolicy(entityClass = Lesson.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})
+    @EntityPolicy(entityClass = Lesson.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE, EntityPolicyAction.DELETE})
     @EntityAttributePolicy(entityClass = Lesson.class, attributes = {"title", "module"}, action = EntityAttributePolicyAction.VIEW)
     @EntityAttributePolicy(entityClass = Lesson.class, attributes = {"title", "description", "videoUrl", "material", "orderNumber", "module", "assignments"}, action = EntityAttributePolicyAction.MODIFY)
     void lesson();
 
-    @EntityPolicy(entityClass = Assignment.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})
+    @EntityPolicy(entityClass = Assignment.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE, EntityPolicyAction.DELETE})
     @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline"}, action = EntityAttributePolicyAction.VIEW)
     @EntityAttributePolicy(entityClass = Assignment.class, attributes = {"title", "description", "lesson", "maxScore", "deadline"}, action = EntityAttributePolicyAction.MODIFY)
     void assignment();

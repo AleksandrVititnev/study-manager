@@ -25,13 +25,13 @@ public class Enrollment {
     private UUID id;
 
     @NotNull
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "STUDENT_ID", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User student;
 
     @NotNull
-    @OnDeleteInverse(DeletePolicy.CASCADE)
+    @OnDeleteInverse(DeletePolicy.DENY)
     @JoinColumn(name = "COURSE_ID", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Course course;

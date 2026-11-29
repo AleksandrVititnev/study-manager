@@ -47,4 +47,19 @@ public interface InstructorRowLevelRole {
         return (entity, context) -> context.getBean(InstructorContentGuard.class).canWrite(entity);
     }
 
+    @PredicateRowLevelPolicy(entityClass = CourseModule.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<CourseModule, ApplicationContext> deleteCourseModule() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = Lesson.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<Lesson, ApplicationContext> deleteLesson() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
+
+    @PredicateRowLevelPolicy(entityClass = Assignment.class, actions = RowLevelPolicyAction.DELETE)
+    default RowLevelBiPredicate<Assignment, ApplicationContext> deleteAssignment() {
+        return (entity, context) -> context.getBean(InstructorContentGuard.class).canDelete(entity);
+    }
+
 }

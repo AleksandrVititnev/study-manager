@@ -5,7 +5,6 @@ import io.jmix.core.security.CurrentAuthentication;
 import org.springframework.stereotype.Component;
 import ru.nntu.vst.studymanager.entity.*;
 import java.util.UUID;
-import java.util.Objects;
 
 @Component
 public class InstructorContentGuard {
@@ -72,5 +71,33 @@ public class InstructorContentGuard {
     private boolean sameParent(String query, UUID id, UUID parentId) {
         return dataManager.loadValue(query, UUID.class).parameter("id", id)
                 .optional().map(parentId::equals).orElse(true);
+    }
+    public boolean canDelete(CourseModule module) {
+        return mayDelete("select m.course.id from CourseModule m where m.id = :id and m.course.instructor.id = :instructorId and m.course.status = 'DRAFT'", module.getId())
+                && noReferences("select count(p) from Progress p where p.lesson.module.id = :id", module.getId())
+                && noReferences("select count(s) from Submission s where s.assigment.lesson.module.id = :id", module.getId());
+    }
+
+    public boolean canDelete(Lesson lesson) {
+        return mayDelete("select l.module.course.id from Lesson l where l.id = :id and l.module.course.instructor.id = :instructorId and l.module.course.status = 'DRAFT'", lesson.getId())
+                && noReferences("select count(p) from Progress p where p.lesson.id = :id", lesson.getId())
+                && noReferences("select count(s) from Submission s where s.assigment.lesson.id = :id", lesson.getId());
+    }
+
+    public boolean canDelete(Assignment assignment) {
+        return mayDelete("select a.lesson.module.course.id from Assignment a where a.id = :id and a.lesson.module.course.instructor.id = :instructorId and a.lesson.module.course.status = 'DRAFT'", assignment.getId())
+                && noReferences("select count(s) from Submission s where s.assigment.id = :id", assignment.getId());
+    }
+
+    private boolean mayDelete(String query, UUID id) {
+        return dataManager.loadValue(query, UUID.class)
+                .parameter("id", id).parameter("instructorId", instructorId()).optional()
+                .filter(courseId -> noReferences("select count(e) from Enrollment e where e.course.id = :id", courseId))
+                .filter(courseId -> noReferences("select count(r) from CourseReview r where r.course.id = :id", courseId))
+                .isPresent();
+    }
+
+    private boolean noReferences(String query, UUID id) {
+        return dataManager.loadValue(query, Long.class).parameter("id", id).one() == 0;
     }
 }
