@@ -97,6 +97,10 @@ public class InstructorContentGuard {
                 .isPresent();
     }
 
+    public boolean canDelete(CourseCategory category) {
+        return noReferences("select count(c) from Course c where c.category.id = :id", category.getId());
+    }
+
     private boolean noReferences(String query, UUID id) {
         return dataManager.loadValue(query, Long.class).parameter("id", id).one() == 0;
     }

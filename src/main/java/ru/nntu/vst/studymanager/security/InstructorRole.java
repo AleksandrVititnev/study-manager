@@ -23,7 +23,7 @@ public interface InstructorRole {
     @EntityAttributePolicy(entityClass = Course.class, attributes = {"title", "description", "category", "difficultyLevel", "status", "modules"}, action = EntityAttributePolicyAction.MODIFY)
     void course();
 
-    @EntityPolicy(entityClass = CourseCategory.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE})
+    @EntityPolicy(entityClass = CourseCategory.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.DELETE})
     @EntityAttributePolicy(entityClass = CourseCategory.class, attributes = {"name", "description"}, action = EntityAttributePolicyAction.MODIFY)
     void category();
 
