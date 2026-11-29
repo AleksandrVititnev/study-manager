@@ -66,7 +66,7 @@
             <select id="statusField" property="status"/>
             <textField id="scoreField" property="score"/>
             <entityComboBox id="gradedByField" property="gradedBy" itemsContainer="instructorsDc"/>
-            <dateTimePicker id="gradedAtField" property="gradedAt"/>
+            <dateTimePicker id="gradedAtField" property="gradedAt" readOnly="true"/>
             <textArea id="feedbackField" property="feedback" height="9.5em"/>
         </formLayout>
         <hbox id="detailActions">
