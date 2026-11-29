@@ -81,11 +81,16 @@ public class InstructorContentGuard {
         if (noReferences("select count(s) from Submission s where s.assignment.id = :id", assignment.getId())) {
             return true;
         }
-        return dataManager.load(Assignment.class).id(assignment.getId()).optional()
-                .map(stored -> stored.getAnswerType() == assignment.getAnswerType()
-                        && (stored.getAnswerType() != AnswerType.CODE
-                            || stored.getProgrammingLanguage() == assignment.getProgrammingLanguage()))
-                .orElse(false);
+        // Do not load the entity being saved from inside its row-level write predicate.
+        // A scalar query checks the stored format without merging an Assignment instance.
+        return dataManager.loadValue(
+                        "select count(a) from Assignment a where a.id = :id and a.answerType = :type "
+                                + "and (a.answerType = 'TEXT' or a.programmingLanguage = :language)",
+                        Long.class)
+                .parameter("id", assignment.getId())
+                .parameter("type", assignment.getAnswerType().getId())
+                .parameter("language", assignment.getProgrammingLanguage().getId())
+                .one() == 1;
     }
 
     /** Existing grades must remain valid when an instructor changes the assignment maximum. */
