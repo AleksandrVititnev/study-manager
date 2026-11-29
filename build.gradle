@@ -55,7 +55,38 @@ configurations.implementation {
 
 test {
     useJUnitPlatform()
+    description = 'Runs all unit, integration and UI tests.'
 }
+
+// Run subsets of the existing test source set without duplicating compilation.
+// Keep separate reports and serialize DB-backed tasks when invoked together.
+def testGroups = [
+        unitTest       : ['Runs isolated unit tests.', '*CurrentStudyUserTest'],
+        integrationTest: ['Runs Jmix service and persistence integration tests.', '*StudyWorkflowTest', '*UserTest'],
+        uiTest         : ['Runs Jmix Flow UI integration tests.', '*UiTest']
+]
+
+testGroups.each { taskName, spec ->
+    tasks.register(taskName, Test) {
+        group = 'verification'
+        description = spec[0]
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        dependsOn tasks.named('testClasses')
+        useJUnitPlatform()
+        filter {
+            spec.drop(1).each { pattern -> includeTestsMatching(pattern) }
+        }
+    }
+}
+
+tasks.named('integrationTest') {
+    mustRunAfter tasks.named('test'), tasks.named('unitTest')
+}
+tasks.named('uiTest') {
+    mustRunAfter tasks.named('test'), tasks.named('unitTest'), tasks.named('integrationTest')
+}
+
 
 idea {
     module {
