@@ -1,6 +1,10 @@
 package ru.nntu.vst.studymanager.view.course;
 
 import com.vaadin.flow.router.Route;
+import io.jmix.core.SaveContext;
+import io.jmix.core.DataManager;
+import io.jmix.flowui.view.Target;
+import java.util.Set;
 import ru.nntu.vst.studymanager.view.common.CurriculumRemoval;
 import ru.nntu.vst.studymanager.service.InstructorContentGuard;
 import io.jmix.core.security.CurrentAuthentication;
@@ -58,6 +62,7 @@ public class CourseDetailView extends StandardDetailView<Course> {
     @Autowired
     private CurrentAuthentication authentication;
     @Autowired private io.jmix.core.EntityStates entityStates;
+    @Autowired private DataManager dataManager;
 
     @ViewComponent
     private EntityComboBox<User> instructorField;
@@ -220,5 +225,10 @@ public class CourseDetailView extends StandardDetailView<Course> {
             modulesDc.getMutableItems().remove(selected);
         });
         dialog.open();
+    }
+
+    @Install(target = Target.DATA_CONTEXT, subject = "saveDelegate")
+    private Set<Object> saveCurriculum(final SaveContext saveContext) {
+        return CurriculumRemoval.save(dataManager, entityStates, saveContext);
     }
 }

@@ -1,6 +1,10 @@
 package ru.nntu.vst.studymanager.view.lesson;
 
 import com.vaadin.flow.router.Route;
+import io.jmix.core.SaveContext;
+import io.jmix.flowui.view.Target;
+import io.jmix.flowui.view.Install;
+import java.util.Set;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.button.Button;
 import io.jmix.flowui.component.grid.DataGrid;
@@ -103,5 +107,10 @@ public class LessonDetailView extends StandardDetailView<Lesson> {
             assignmentsDc.getMutableItems().remove(selected);
         });
         dialog.open();
+    }
+
+    @Install(target = Target.DATA_CONTEXT, subject = "saveDelegate")
+    private Set<Object> saveCurriculum(final SaveContext saveContext) {
+        return CurriculumRemoval.save(dataManager, entityStates, saveContext);
     }
 }
