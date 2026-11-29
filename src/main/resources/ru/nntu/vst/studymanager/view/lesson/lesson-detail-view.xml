@@ -44,7 +44,7 @@
         <hbox>
             <button action="assignmentsDataGrid.createAction"/>
             <button action="assignmentsDataGrid.editAction"/>
-            <button action="assignmentsDataGrid.removeAction"/>
+            <button id="removeCurriculumItemButton" text="msg://curriculumDeleteAction" icon="TRASH"/>
         </hbox>
         <dataGrid id="assignmentsDataGrid" dataContainer="assignmentsDc"
                   width="100%" minHeight="12em">
@@ -59,7 +59,6 @@
                         <property name="openMode" value="DIALOG"/>
                     </properties>
                 </action>
-                <action id="removeAction" type="list_remove"/>
             </actions>
             <columns resizable="true">
                 <column property="title"/>

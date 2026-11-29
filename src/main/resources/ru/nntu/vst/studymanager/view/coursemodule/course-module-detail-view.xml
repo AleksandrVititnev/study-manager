@@ -45,7 +45,7 @@
         <hbox>
             <button action="lessonsDataGrid.createAction"/>
             <button action="lessonsDataGrid.editAction"/>
-            <button action="lessonsDataGrid.removeAction"/>
+            <button id="removeCurriculumItemButton" text="msg://curriculumDeleteAction" icon="TRASH"/>
             <button id="moveLessonUp" text="msg://moveUp" icon="ARROW_UP"/>
             <button id="moveLessonDown" text="msg://moveDown" icon="ARROW_DOWN"/>
         </hbox>
@@ -62,7 +62,6 @@
                         <property name="openMode" value="DIALOG"/>
                     </properties>
                 </action>
-                <action id="removeAction" type="list_remove"/>
             </actions>
             <columns>
                 <column property="orderNumber" sortable="false"/>
