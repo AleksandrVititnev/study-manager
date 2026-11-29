@@ -15,7 +15,7 @@ public interface InstructorRole {
     String CODE = "instructor-role";
 
     @MenuPolicy(menuIds = {"Instructor.courses", "Instructor.submissions", "Assignment.list"})
-    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions", "Course.detail", "CourseModule.detail", "Lesson.detail", "Lesson.list", "CourseModule.list", "Course.list", "CourseCategory.list", "Assignment.list", "Assignment.detail"})
+    @ViewPolicy(viewIds = {"Instructor.courses", "Instructor.submissions", "Instructor.progress", "Course.detail", "CourseModule.detail", "Lesson.detail", "Lesson.list", "CourseModule.list", "Course.list", "CourseCategory.list", "Assignment.list", "Assignment.detail"})
     void screens();
 
     @EntityPolicy(entityClass = Course.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})

@@ -41,4 +41,15 @@ public class InstructorCoursesView extends StandardView {
                 new com.vaadin.flow.router.QueryParameters(java.util.Map.of("courseId",
                         java.util.List.of(course.getId().toString())))));
     }
+
+    @Subscribe("openProgressButton")
+    public void onOpenProgress(final ClickEvent<Button> event) {
+        Course course = coursesDataGrid.getSingleSelectedItem();
+        if (course == null) {
+            notifications.create(messageBundle.getMessage("selectCourse")).show();
+            return;
+        }
+        getUI().ifPresent(ui -> ui.navigate(InstructorProgressView.class,
+                new RouteParameters("courseId", course.getId().toString())));
+    }
 }
