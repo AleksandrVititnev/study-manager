@@ -58,6 +58,8 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
     private Button finishCourseButton;
 
     private final Map<UUID, List<StudentSubmissionService.AssignmentItem>> assignmentsByLesson = new HashMap<>();
+    private TextArea currentAnswer;
+    private String initialAnswer;
     private UUID selectedAssignmentId;
     private UUID enrollmentId;
     private UUID selectedLessonId;
@@ -133,12 +135,18 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             }
         } else {
             lessonBox.removeAll();
+            currentAnswer = null;
+            initialAnswer = null;
+            selectedLessonId = null;
+            selectedAssignmentId = null;
             lessonBox.add(new Span(messageBundle.getMessage("noLessons")));
             completeButton.setEnabled(false);
         }
     }
 
     private void showLesson(ProgressService.LessonItem lesson) {
+        currentAnswer = null;
+        initialAnswer = null;
         selectedLessonId = lesson.id();
         selectedAssignmentId = null;
         completeButton.setVisible(!course.archived());
@@ -189,6 +197,8 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
             answer.setWidthFull();
             answer.setValue(assignment.answer() == null ? "" : assignment.answer());
             answer.setReadOnly(!assignment.editable());
+            currentAnswer = answer;
+            initialAnswer = answer.getValue();
             card.add(answer);
             if (assignment.editable()) {
                 Button send = new Button(messageBundle.getMessage("submitAnswer"), click -> {
@@ -218,6 +228,29 @@ public class StudentCourseView extends StandardView implements BeforeEnterObserv
                     || "http".equalsIgnoreCase(uri.getScheme()));
         } catch (IllegalArgumentException ex) {
             return false;
+        }
+    }
+
+    @Subscribe("refreshCourseButton")
+    public void onRefreshCourse(final ClickEvent<Button> event) {
+        UUID draftAssignmentId = selectedAssignmentId;
+        String draft = currentAnswer != null && !currentAnswer.isReadOnly()
+                && !java.util.Objects.equals(initialAnswer, currentAnswer.getValue())
+                ? currentAnswer.getValue() : null;
+        try {
+            course = progressService.load(enrollmentId);
+            renderCourse();
+            if (draft != null && currentAnswer != null && !currentAnswer.isReadOnly()
+                    && java.util.Objects.equals(draftAssignmentId, selectedAssignmentId)) {
+                currentAnswer.setValue(draft);
+            } else if (draft != null) {
+                notifications.create(messageBundle.getMessage("draftUnavailable")).show();
+                return;
+            }
+            notifications.create(messageBundle.getMessage("courseRefreshed")).show();
+        } catch (AccessDeniedException ex) {
+            notifications.create(messageBundle.getMessage("courseAccessDenied")).show();
+            getUI().ifPresent(ui -> ui.navigate(MyCoursesView.class));
         }
     }
 

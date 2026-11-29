@@ -3,6 +3,7 @@
     <layout>
         <hbox width="100%" alignItems="CENTER">
             <h2 id="courseTitle"/>
+            <button id="refreshCourseButton" text="msg://refreshCourse" icon="REFRESH"/>
             <button id="finishCourseButton" text="msg://finishCourse"/>
         </hbox>
         <span id="progressText"/>
